@@ -265,8 +265,27 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
   var TERMS_V = 1, TERMS_URL = ''; // TERMS_URL — ссылка на Пользовательское соглашение (появится позже)
   function termsWho() { var p = pass() || {}; return String(p.s || ls.get('orads_email') || 'anon'); }
   function termsOk() { try { var t = JSON.parse(ls.get('orads_terms') || '{}')[termsWho()]; return !!t && t.v >= TERMS_V; } catch (e) { return false; } }
+  // Отметка уходит и в школу: сценарий «Добавление тега при клике в ЛК» (через prodamus-lk/api/proxy) ставит ученику тег
+  // «ПРИНЯЛ СОГЛАШЕНИЕ O-RADS» — в карточке видно, кто и когда. Пока школа не ответила «ок», пробуем снова при каждом открытии.
+  var TERMS_PROXY = 'https://prodamus-lk.vercel.app/api/proxy', TERMS_SCN = 'gW58CeGS20Cx53c9XYNEnQ';
+  function termsSend() {
+    var who = termsWho(), all; try { all = JSON.parse(ls.get('orads_terms') || '{}'); } catch (e) { return; }
+    var t = all[who], p = pass() || {}, em = ls.get('orads_email');
+    if (!t || t.sent || !(p.s || em) || navigator.onLine === false || termsSend.busy) return;
+    termsSend.busy = true;
+    fetch(TERMS_PROXY, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ scenarioId: TERMS_SCN, contactId: p.s || null, contactData: { email: em || null }, data: { target_tag: 'Соглашение O-RADS v' + t.v, accepted_at: t.at } }) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.success) return;
+        try { all = JSON.parse(ls.get('orads_terms') || '{}'); } catch (e) { all = {}; }
+        if (all[who]) { all[who].sent = new Date().toISOString(); ls.set('orads_terms', JSON.stringify(all)); }
+      })
+      .catch(function () {}).then(function () { termsSend.busy = false; });
+  }
   function terms() {
-    if (termsOk() || document.getElementById('ozTc')) return;
+    if (termsOk()) { termsSend(); return; }
+    if (document.getElementById('ozTc')) return;
     var d = document.createElement('div'); d.className = 'oz-tc'; d.id = 'ozTc'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
     var doc = TERMS_URL ? '<a href="' + TERMS_URL + '" target="_blank" rel="noopener">Пользовательского соглашения</a>' : 'Пользовательского соглашения';
     d.innerHTML = '<div class="w"><img src="icon-192.png" alt=""><h2>Перед началом работы</h2>' +
@@ -282,6 +301,7 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
       var all; try { all = JSON.parse(ls.get('orads_terms') || '{}'); } catch (e) { all = {}; }
       all[termsWho()] = { v: TERMS_V, at: new Date().toISOString() }; ls.set('orads_terms', JSON.stringify(all));
       document.documentElement.style.overflow = ov; d.remove();
+      termsSend();
     });
   }
   function show(html, offline) {

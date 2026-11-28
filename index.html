@@ -88,6 +88,19 @@ html{background:#762b2b}html body{min-height:100vh;min-height:100dvh}#app,#gate{
 @media (display-mode: standalone){html,html body{background:#762b2b;overscroll-behavior-y:none}html body{min-height:100vh;min-height:100dvh}#app,#gate{background:#f5f5f7;min-height:100vh;min-height:100dvh}}
 html.tgib{height:100%;overflow:hidden;background:#762b2b}
 html.tgib body{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;background:#f5f5f7}
+.oz-tc{position:fixed;inset:0;z-index:2147483100;background:rgba(29,13,14,.55);display:flex;align-items:flex-end;justify-content:center;padding:0;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:ozTcF .25s ease}
+.oz-tc .w{width:100%;max-width:520px;max-height:100%;overflow:auto;background:#fff;border-radius:24px 24px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:ozTcU .35s cubic-bezier(.2,.9,.25,1)}
+@media(min-width:560px){.oz-tc{align-items:center;padding:20px}.oz-tc .w{border-radius:24px}}
+.oz-tc img{width:56px;height:56px;border-radius:14px;display:block;margin:0 0 14px}
+.oz-tc h2{margin:0 0 14px;font-size:1.3rem;line-height:1.25}
+.oz-tc .dc{background:#f6eeee;border-radius:16px;padding:16px 16px 14px;color:#3a2a2b;font-size:.93rem;line-height:1.5}
+.oz-tc .dc b{display:flex;align-items:center;gap:8px;color:var(--brand);margin-bottom:6px;font-size:1rem}
+.oz-tc .dc p{margin:0}
+.oz-tc label{display:flex;gap:12px;align-items:flex-start;margin:18px 0 4px;cursor:pointer;font-size:.95rem;line-height:1.4}
+.oz-tc input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--brand)}
+.oz-tc a{color:var(--brand);font-weight:600}
+.oz-tc .oz-b[disabled]{opacity:.4;cursor:default}
+@keyframes ozTcF{from{opacity:0}}@keyframes ozTcU{from{transform:translateY(40px);opacity:0}}
 </style>
 </head>
 <body>
@@ -247,6 +260,30 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
   window.addEventListener('offline', function () { setOffline(true); });
   window.addEventListener('online', function () { setOffline(false); });
   var APPMODE = false; // новый справочник с нижними вкладками: шапку, «Нет сети» и профиль рисует он сам
+  // Первый вход: каждый пользователь один раз подтверждает, что прочитал предупреждение и принимает Пользовательское соглашение.
+  // Отметка хранится на устройстве отдельно для каждого ученика (по id в школе или почте). Новая редакция соглашения → поднять TERMS_V.
+  var TERMS_V = 1, TERMS_URL = ''; // TERMS_URL — ссылка на Пользовательское соглашение (появится позже)
+  function termsWho() { var p = pass() || {}; return String(p.s || ls.get('orads_email') || 'anon'); }
+  function termsOk() { try { var t = JSON.parse(ls.get('orads_terms') || '{}')[termsWho()]; return !!t && t.v >= TERMS_V; } catch (e) { return false; } }
+  function terms() {
+    if (termsOk() || document.getElementById('ozTc')) return;
+    var d = document.createElement('div'); d.className = 'oz-tc'; d.id = 'ozTc'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+    var doc = TERMS_URL ? '<a href="' + TERMS_URL + '" target="_blank" rel="noopener">Пользовательского соглашения</a>' : 'Пользовательского соглашения';
+    d.innerHTML = '<div class="w"><img src="icon-192.png" alt=""><h2>Перед началом работы</h2>' +
+      '<div class="dc"><b>⚠️ Важно</b><p>Справочник предназначен только для медицинских специалистов. Категория O-RADS и тактика в нём носят справочный характер и не заменяют клинического решения врача. Разработчик не несёт ответственности за медицинские решения, принятые на основе справочника. Всегда сверяйте результат с клинической картиной и официальными рекомендациями.</p></div>' +
+      '<label><input type="checkbox" id="ozTcC"><span>Я медицинский специалист, прочитал(а) предупреждение и принимаю условия ' + doc + '</span></label>' +
+      '<button class="oz-b oz-pr" id="ozTcB" disabled>Начать работу</button></div>';
+    document.body.appendChild(d);
+    var c = d.querySelector('#ozTcC'), b = d.querySelector('#ozTcB'), ov = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    c.addEventListener('change', function () { b.disabled = !c.checked; });
+    b.addEventListener('click', function () {
+      if (!c.checked) return;
+      var all; try { all = JSON.parse(ls.get('orads_terms') || '{}'); } catch (e) { all = {}; }
+      all[termsWho()] = { v: TERMS_V, at: new Date().toISOString() }; ls.set('orads_terms', JSON.stringify(all));
+      document.documentElement.style.overflow = ov; d.remove();
+    });
+  }
   function show(html, offline) {
     $('gate').hidden = true; $('app').hidden = false; loaderDone();
     APPMODE = html.indexOf('id="ozTabs"') >= 0;
@@ -260,6 +297,7 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
       for (var i = 0; i < o.attributes.length; i++) n.setAttribute(o.attributes[i].name, o.attributes[i].value);
       n.textContent = o.textContent; o.replaceWith(n);
     });
+    terms();
   }
   // Картинки справочника заранее сохраняем на телефон, чтобы они открывались и без сети (видео — нет, оно слишком большое).
   // Ход сохранения картинок для работы без сети (присылает sw.js) — показывается в профиле справочника.

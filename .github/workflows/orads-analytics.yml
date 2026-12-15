@@ -1,5 +1,10 @@
 name: O-RADS — проверка устройств
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/orads-analytics/**'
+      - '.github/workflows/orads-analytics.yml'
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch: {}

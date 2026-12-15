@@ -1,0 +1,24 @@
+name: O-RADS — проверка устройств
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: orads-device-review
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Проверить пересечения сессий
+        env:
+          API_TOKEN: ${{ secrets.API_TOKEN }}
+        run: |
+          node tools/orads-analytics/report-xl.mjs --flag > "$RUNNER_TEMP/orads-review.log"
+          echo "Проверка завершена"

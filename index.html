@@ -248,7 +248,7 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
   // Данные для вкладки «Профиль» и плашки «Нет сети» внутри справочника.
   function appData(offline) {
     var p = pass() || {};
-    window.OZAPP = { offline: !!offline, exp: p.exp || null, c: p.c || null, buy: 'https://store.timofeeva-online.ru/orads-pay', payForm: PAYW, trialForm: 'https://store.timofeeva-online.ru/sw/THjKA_er5UW_50llMh5vmw',
+    window.OZAPP = { studentId: p.s || "", offline: !!offline, exp: p.exp || null, c: p.c || null, buy: 'https://store.timofeeva-online.ru/orads-pay', payForm: PAYW, trialForm: 'https://store.timofeeva-online.ru/sw/THjKA_er5UW_50llMh5vmw',
       school: 'https://school.timofeeva-online.ru/', support: 'https://school.timofeeva-online.ru/?go=support', profile: 'https://school.timofeeva-online.ru/?go=profile', logout: function () { logout(); }, name: ls.get('orads_name') || '', email: ls.get('orads_email') || '', supportForm: 'https://store.timofeeva-online.ru/sw/0qV3eAeyn02sITPVUrUm4Q', invite: inviteUrl(ls.get('orads_pc')), standalone: !!standalone, chat: (function () { try { return JSON.parse(ls.get('orads_chat') || 'null'); } catch (e) { return null; } })(), cache: (function () { try { return JSON.parse(ls.get('orads_cache') || 'null'); } catch (e) { return null; } })(), install: function () { install(); } };
   }
   function setOffline(off) {
@@ -895,5 +895,234 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
 })();
 </script>
 
+<!-- O-RADS experience survey -->
+<style id="orads-survey-style">
+#ozSurvey{box-sizing:border-box;width:min(430px,calc(100% - 28px));border:1px solid #eadcdd;border-radius:20px;padding:22px;background:#fff;color:#292326;box-shadow:0 12px 48px #29101540;font:15px/1.45 system-ui}
+#ozSurvey::backdrop{background:#21101588}
+#ozSurvey h2{margin:0 30px 8px 0;font-size:21px;color:#752b2d}
+#ozSurvey p{margin:0 0 14px;color:#63575a}
+#ozSurvey button{cursor:pointer;font:inherit;border:1px solid #ddcaca;background:#f8f2f2;color:#632c2d;border-radius:10px;padding:9px}
+#ozSurvey .stars,#ozSurvey .choices{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+#ozSurvey .stars button{font-size:23px;padding:5px 9px}
+#ozSurvey button[aria-pressed=true]{background:#752b2d;color:white;border-color:#752b2d}
+#ozSurvey .survey-close{position:absolute;right:12px;top:12px;border:0;font-size:20px;padding:2px 9px}
+#ozSurvey .survey-review{width:100%;margin-top:5px}
+#ozSurvey button:disabled{opacity:.55;cursor:default}
+#ozSurveySupport{box-sizing:border-box;width:min(760px,calc(100% - 24px));max-height:92dvh;border:1px solid #eadcdd;border-radius:20px;padding:20px;background:#fff;color:#292326;font:15px/1.45 system-ui}
+#ozSurveySupport::backdrop{background:#21101588}
+#ozSurveySupport h2{color:#752b2d;margin:0 36px 8px 0;font-size:21px}
+#ozSurveySupport iframe{width:100%;height:min(440px,65dvh);border:0}
+#ozSurveySupport button{position:absolute;right:12px;top:12px;cursor:pointer;border:0;border-radius:10px;padding:5px 10px;color:#752b2d;background:#f8f2f2;font-size:20px}
+.ozsup .oz-feedback-hint{font:14px/1.45 system-ui;color:#63575a;margin:8px 0}
+</style>
+<script id="orads-survey-behavior">
+(function(){
+  var wasResult=false, skipReload=false;
+  try {skipReload=performance.getEntriesByType("navigation")[0]?.type==="reload" && sessionStorage.getItem("ozSurveyOnResult")==="1";}catch(e){}
+  function key(){var a=window.OZAPP||{};return a.studentId ? "orads:survey:v1:"+encodeURIComponent(a.studentId) : "";}
+  function read(k){try{return JSON.parse(localStorage.getItem(k)||"null")||{count:0};}catch(e){return {count:0};}}
+  function save(k,s){try{localStorage.setItem(k,JSON.stringify(s));}catch(e){}}
+  function btn(label,cls){var b=document.createElement("button");b.type="button";b.textContent=label;if(cls)b.className=cls;return b;}
+  function support(rating){
+    var a=window.OZAPP||{};
+    if(!a.supportForm || document.getElementById("ozSurveySupport"))return;
+    var url=new URL(a.supportForm,location.href);
+    if(url.origin!=="https://store.timofeeva-online.ru")return;
+    url.searchParams.set("email",a.email||"");url.searchParams.set("name",a.name||"");
+    url.searchParams.set("where","feedback");url.searchParams.set("device",(navigator.userAgent||"").slice(0,180)+" "+innerWidth+"x"+innerHeight);
+    if(rating!==null && rating!==undefined)url.searchParams.set("rating",String(rating));
+    var d=document.createElement("dialog");d.id="ozSurveySupport";d.setAttribute("aria-label","Отзыв или вопрос");
+    var h=document.createElement("h2");h.textContent="Отзыв или вопрос";
+    var p=document.createElement("p");p.textContent="Опишите отзыв, предложение или вопрос. При желании приложите скриншот или видео.";
+    var close=btn("×");close.setAttribute("aria-label","Закрыть");close.onclick=function(){d.close();};
+    var f=document.createElement("iframe");f.title="Форма отзыва или вопроса";f.src=url.toString();f.setAttribute("allow","camera; microphone");
+    d.append(close,h,p,f);document.body.appendChild(d);d.addEventListener("close",function(){d.remove();});d.showModal();
+  }
+  function generalSupport(){
+    var title=document.getElementById("ozShT"), sheet=document.querySelector("#ozSb .ozsup");
+    if(!title || !sheet || title.textContent!=="Написать в поддержку")return;
+    title.textContent="Отзыв или вопрос";
+    var hint=sheet.querySelector(".ozsup-h");
+    if(hint)hint.textContent="Опишите отзыв, предложение или вопрос. При желании приложите скриншот или видео:";
+  }
+  function desktopOffline(){
+    var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+      (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+    if(mobile)return;
+    document.querySelectorAll("#oz .mer").forEach(function(row){
+      var label=row.firstElementChild, value=row.lastElementChild;
+      if(!label || label.textContent.trim()!=="Без интернета" || !value || value===label ||
+        value.textContent==="После первого открытия онлайн")return;
+      var b=document.createElement("b");b.className="wa";b.textContent="После первого открытия онлайн";value.replaceWith(b);
+    });
+  }
+  function show(k,s){
+    if(document.getElementById("ozSurvey"))return;
+    var d=document.createElement("dialog");d.id="ozSurvey";d.setAttribute("aria-labelledby","ozSurveyTitle");
+    var h=document.createElement("h2");h.id="ozSurveyTitle";h.textContent="Как вам справочник?";
+    var p=document.createElement("p");p.textContent="Выберите оценку от 0 до 5 и впечатление.";
+    var close=btn("×","survey-close");close.setAttribute("aria-label","Закрыть");
+    var stars=document.createElement("div");stars.className="stars";stars.setAttribute("aria-label","Оценка");
+    var choices=document.createElement("div");choices.className="choices";
+    var rating=null, buttons=[], options=[];
+    function finish(sentiment,review){
+      s.done=true;s.rating=rating;s.sentiment=sentiment;s.at=Date.now();save(k,s);
+      if(rating!==null && sentiment)window.dispatchEvent(new CustomEvent("orads-rating",{detail:{rating:rating,sentiment:sentiment}}));
+      d.close();if(review)setTimeout(function(){support(rating);},150);
+    }
+    for(var i=0;i<=5;i++)(function(n){
+      var b=btn(n===0?"0": "☆");b.setAttribute("aria-label",n+" из 5");b.setAttribute("aria-pressed","false");
+      b.onclick=function(){rating=n;buttons.forEach(function(x,j){x.textContent=j===0?"0":j<=n?"★":"☆";x.setAttribute("aria-pressed",String(j===n));});options.forEach(function(x){x.disabled=false;});};
+      buttons.push(b);stars.appendChild(b);
+    })(i);
+    [["Не нравится","dislike"],["Хорошо","good"],["Отлично","excellent"]].forEach(function(pair){
+      var b=btn(pair[0]);b.disabled=true;b.onclick=function(){finish(pair[1],false);};options.push(b);choices.appendChild(b);
+    });
+    var review=btn("Оставить отзыв","survey-review");review.onclick=function(){finish(null,true);};
+    close.onclick=function(){finish(null,false);};
+    d.addEventListener("cancel",function(e){e.preventDefault();finish(null,false);});
+    d.addEventListener("close",function(){d.remove();});
+    d.append(close,h,p,stars,choices,review);document.body.appendChild(d);d.showModal();
+  }
+  function check(){
+    generalSupport();desktopOffline();
+    var k=key(), result=!!document.querySelector("#ozMain .res");
+    try{sessionStorage.setItem("ozSurveyOnResult",result?"1":"0");}catch(e){}
+    if(!k)return;
+    if(!result){
+      if(document.querySelector("#ozMain .opt, #ozMain [data-to]")){wasResult=false;skipReload=false;}
+      return;
+    }
+    if(wasResult)return;
+    wasResult=true;
+    if(skipReload){skipReload=false;return;}
+    var s=read(k);if(s.done)return;
+    s.count=(s.count||0)+1;save(k,s);
+    if(s.count>=5)show(k,s);
+  }
+  new MutationObserver(check).observe(document.body,{childList:true,subtree:true});
+  window.addEventListener("ozapp",check);check();
+})();
+</script>
+
+<script id="orads-analytics-bridge">
+(function(){
+  var session="",until=0,pending=null,device="",lastInteraction=Date.now(),sent={},busy={};
+  function owner(){return (window.OZAPP||{}).studentId||"";}
+  function config(){return (window.OZAPP||{}).analytics;}
+  function storageGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function storageSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  function deviceId(){
+    if(device)return device;
+    try{device=storageGet("orads:device:v1")||crypto.randomUUID();storageSet("orads:device:v1",device);}catch(e){}
+    return device;
+  }
+  function url(route){var u=new URL(config().endpoint);if(u.protocol!=="https:")throw Error("HTTPS required");u.searchParams.set("route",route);return u;}
+  async function token(){
+    if(session && Date.now()<until)return session;
+    if(pending)return pending;
+    var c=config(),school=c && c.getToken && c.getToken();
+    if(!school)throw Error("No school session");
+    pending=(async function(){
+      var r=await fetch(url("session"),{method:"POST",headers:{"X-School-Token":school}});
+      if(!r.ok)throw Error("Session unavailable");
+      session=(await r.json()).token;until=Date.now()+25*60000;return session;
+    })().finally(function(){pending=null;});return pending;
+  }
+  async function send(type,extra){
+    if(!config()||!owner()||!deviceId())return false;
+    try{
+      var t=await token(),r=await fetch(url("event"),{method:"POST",headers:{"Content-Type":"application/json","X-Analytics-Token":t},body:JSON.stringify(Object.assign({type:type,device:device},extra||{})),keepalive:true});
+      if(r.status===401){session="";until=0;}return r.ok;
+    }catch(e){return false;}
+  }
+  function day(){return new Date(Date.now()+10800000).toISOString().slice(0,10);}
+  function once(type){
+    var k=owner()+":"+day()+":"+type;if(!owner()||sent[k]||busy[k]||!config())return;
+    busy[k]=true;send(type).then(function(ok){if(ok)sent[k]=true;}).finally(function(){delete busy[k];});
+  }
+  function queueKey(){return "orads:rating:pending:"+encodeURIComponent(owner());}
+  function flush(){
+    if(!owner()||!config()||busy.rating)return;
+    var raw=storageGet(queueKey());if(!raw)return;
+    var item;try{item=JSON.parse(raw);}catch(e){return;}
+    busy.rating=true;send("rating",item).then(function(ok){if(ok)storageSet(queueKey(),"");}).finally(function(){delete busy.rating;});
+  }
+  window.addEventListener("orads-rating",function(e){
+    if(!owner())return;storageSet(queueKey(),JSON.stringify(e.detail));flush();
+  });
+  function check(){
+    if(!config()||document.visibilityState==="hidden")return;
+    if(document.querySelector("#ozMain .res"))once("result_viewed");
+    else if(document.querySelector('#ozTabs button.on[data-t="home"]') &&
+      document.getElementById("ozTitle")?.textContent==="Справочник RADS")once("home_view");
+    flush();
+  }
+  ["pointerdown","keydown","touchstart"].forEach(function(n){window.addEventListener(n,function(){lastInteraction=Date.now();},{passive:true});});
+  window.addEventListener("online",check);window.addEventListener("ozapp",check);
+  document.addEventListener("visibilitychange",check);
+  new MutationObserver(check).observe(document.body,{childList:true,subtree:true});
+  setInterval(function(){
+    check();
+    if(config()&&document.visibilityState==="visible"&&Date.now()-lastInteraction<600000)send("heartbeat");
+  },300000);
+  check();
+})();
+</script>
+
+<script>window.OZXLForm={"endpoint":"https://store.timofeeva-online.ru/q","quizId":"eJoySlubYUWNGtLbT8mfnQ","snapshotId":"VdsJ53_llEaBJpavmMWwpA","pageId":"ZVvxp7iewEiy3yhQlkb5Rg","fields":{"email_ref":"gySTWWF93EmRiay56Y0jxg","event":"c4MYov6hcUyVLCgMNF9wmA","rating":"UQ2fdJBBZkult6qFSUxy_w","sentiment":"b89FRXzvH0a-EJjFI_g8EQ","device":"B19CWvnayE-nk4dk-H5g4g","day":"4f3lrwJJQUSYfczUW4J74Q","email":"QNZT1tdxv0Wn8y2DEvgxrw","account":"Avxfo5rmAEysL4AOyaP8_Q"}};</script><script>(function(){
+  var form=window.OZXLForm,device="",busy={},last=Date.now();
+  function get(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function put(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  function app(){return window.OZAPP||{};}
+  function day(){return new Date(Date.now()+10800000).toISOString().slice(0,10);}
+  function dev(){if(!device)try{device=get("orads:xl:device")||crypto.randomUUID();put("orads:xl:device",device);}catch(e){}return device;}
+  function owner(){return String(app().studentId||"");}
+  function payload(data){
+    var answers={};Object.keys(form.fields).forEach(function(k){
+      if(data[k]===undefined||data[k]===null||data[k]==="")return;
+      var id=form.fields[k];answers[id]={itemId:id,stringValue:String(data[k]).slice(0,200)};
+    });
+    return {snapshotId:form.snapshotId,quizId:form.quizId,pageId:form.pageId,complete:true,answers:answers};
+  }
+  async function send(event,extra){
+    var a=app(),id=owner(),email=a.email||"";
+    if(!id||!/^\S+@\S+\.\S+$/.test(email)||!dev()||!navigator.onLine)return false;
+    var data=Object.assign({account:id,email:email,email_ref:email,event:event,device:device,day:day()},extra||{});
+    try{
+      var r=await fetch(form.endpoint,{method:"POST",credentials:"omit",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload(data)),keepalive:true});
+      return r.ok && (await r.json()).success===true;
+    }catch(e){return false;}
+  }
+  function once(event){
+    var id=owner();if(!id)return;
+    var k="orads:xl:sent:"+encodeURIComponent(id)+":"+day()+":"+event;
+    if(get(k)||busy[k])return;busy[k]=true;
+    send(event).then(function(ok){if(ok)put(k,"1");}).finally(function(){delete busy[k];});
+  }
+  function flush(){
+    var id=owner();if(!id)return;
+    var k="orads:xl:rating:"+encodeURIComponent(id),raw=get(k);
+    if(!raw||busy[k])return;
+    var v;try{v=JSON.parse(raw);}catch(e){return;}
+    busy[k]=true;send("rating",v).then(function(ok){if(ok)put(k,"");}).finally(function(){delete busy[k];});
+  }
+  function check(){
+    if(document.visibilityState==="hidden")return;
+    if(document.querySelector("#ozMain .res"))once("result_viewed");
+    else if(document.querySelector('#ozTabs button.on[data-t="home"]') &&
+      document.getElementById("ozTitle")?.textContent==="Справочник RADS")once("home_view");
+    flush();
+  }
+  window.addEventListener("orads-rating",function(e){
+    if(!owner())return;put("orads:xl:rating:"+encodeURIComponent(owner()),JSON.stringify(e.detail));flush();
+  });
+  ["pointerdown","keydown","touchstart"].forEach(function(n){window.addEventListener(n,function(){last=Date.now();},{passive:true});});
+  window.addEventListener("online",check);window.addEventListener("ozapp",check);document.addEventListener("visibilitychange",check);
+  new MutationObserver(check).observe(document.body,{childList:true,subtree:true});
+  setInterval(function(){check();if(document.visibilityState==="visible" && Date.now()-last<600000)send("heartbeat");},300000);
+  check();
+})();
+</script>
 </body>
 </html>

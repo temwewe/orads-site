@@ -864,5 +864,36 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
   }).observe(document.body, { childList: true, subtree: true, characterData: true });
 })();
 </script>
+<!-- O-RADS beta UI: applies to fresh and previously cached reference content. -->
+<style id="orads-beta-ui">
+#oz #ozPay,#oz #ozRem,#oz .meinv,#oz #ozInv,#oz #ozInvC,
+#gBuy,#gTry,#gPay,#oz .me > .mesm:not(.dysrc){display:none!important}
+#oz .oz-beta-label{color:#fff;display:inline-block;flex:none;padding:3px 7px;border:1px solid currentColor;border-radius:6px;font-size:10px;font-weight:500;line-height:1.2;white-space:nowrap;letter-spacing:0}
+</style>
+<script id="orads-beta-behavior">
+(function () {
+  var blocked = '#ozPay,#ozRem,#ozInv,#ozInvC,#gBuy,#gTry,#gPay';
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest(blocked)) {
+      e.preventDefault(); e.stopImmediatePropagation();
+    }
+  }, true);
+  function updateBetaUI() {
+    var title = document.getElementById('ozLogo');
+    if (title && !title.parentNode.querySelector('.oz-beta-label')) {
+      var badge = document.createElement('span');
+      badge.className = 'oz-beta-label';
+      badge.textContent = 'Бета-версия';
+      title.after(badge);
+    }
+    document.querySelectorAll(blocked).forEach(function (el) {
+      if ('disabled' in el) el.disabled = true;
+    });
+  }
+  new MutationObserver(updateBetaUI).observe(document.body, { childList: true, subtree: true });
+  updateBetaUI();
+})();
+</script>
+
 </body>
 </html>

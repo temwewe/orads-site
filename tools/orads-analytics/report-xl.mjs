@@ -38,7 +38,12 @@ async function main(){
   const token=process.env.API_TOKEN;if(!token)throw Error("API_TOKEN required");
   async function api(path,body){
     const r=await fetch("https://app.xl.ru/api/v1"+path,{method:body?"POST":"GET",headers:{Accept:"application/json",Authorization:"Bearer "+token,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined});
-    const j=await r.json();if(!r.ok||!j.success)throw Error("XL request failed "+r.status);return j.body;
+    let j;try{j=await r.json();}catch{throw Error("XL returned non-JSON "+r.status);}
+    if(!r.ok||!j.success){
+      const code=String(j.errors?.[0]?.type||j.body?.errors?.[0]?.type||"unknown").replace(/[^a-zA-Z0-9_-]/g,"").slice(0,40);
+      throw Error("XL request failed "+r.status+" "+code);
+    }
+    return j.body;
   }
   const flag=process.argv.includes("--flag"), now=Date.now(), since=new Date(now-(flag?25*60000:31*86400000)).toISOString();
   const items=[];
@@ -70,4 +75,7 @@ async function main(){
   }
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href)
-  main().catch(()=>{console.error("Не удалось получить или обработать данные XL.");process.exitCode=1;});
+  main().catch(e=>{
+    const safe=/^(API_TOKEN required|Invalid XL response|XL report limit exceeded|XL returned non-JSON \d+|XL request failed \d+ [a-zA-Z0-9_-]+)$/;
+    console.error(safe.test(e.message)?e.message:"Не удалось обработать данные XL.");process.exitCode=1;
+  });

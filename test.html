@@ -7,10 +7,21 @@ async function check(){
   const out=document.getElementById('result');
   try{
     const pass=JSON.parse(localStorage.getItem('orads_a')||'null');
-    const token=localStorage.getItem('orads_at')||pass?.t;
+    let token=localStorage.getItem('orads_at')||pass?.t;
     if(!token){out.textContent='Ключ входа отсутствует. Войдите через школу и вернитесь на эту страницу.';return;}
     out.textContent='Проверяем XL…';
-    const r=await fetch('https://school.timofeeva-online.ru/api/v1/authorization/me?fields='+encodeURIComponent('{id,leadAttributeValues{attributeId}}'),{headers:{Accept:'application/json',Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(10000)});
+    const url='https://school.timofeeva-online.ru/api/v1/';
+    const read=()=>fetch(url+'authorization/me?fields='+encodeURIComponent('{id,leadAttributeValues{attributeId}}'),{headers:{Accept:'application/json',Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(10000)});
+    let r=await read();
+    if(r.status===401 && pass?.rt){
+      const refresh=await fetch(url+'authorization/refresh',{method:'PUT',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify({token:pass.rt}),signal:AbortSignal.timeout(10000)});
+      const j=await refresh.json();
+      if(refresh.ok&&j.success&&j.body?.accessToken){
+        token=j.body.accessToken;localStorage.setItem('orads_at',token);
+        if(j.body.refreshToken){pass.rt=j.body.refreshToken;localStorage.setItem('orads_a',JSON.stringify(pass));}
+        r=await read();
+      }
+    }
     const j=await r.json();
     if(!r.ok||!j.success||!Array.isArray(j.body?.leadAttributeValues)){out.textContent='XL не вернул пользовательские атрибуты. HTTP '+r.status+'. Проверка недоступна.';return;}
     out.textContent='XL вернул пользовательские атрибуты. Количество: '+j.body.leadAttributeValues.length+'.';

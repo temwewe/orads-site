@@ -10,10 +10,10 @@ async function check(){
     const token=localStorage.getItem('orads_at')||pass?.t;
     if(!token){out.textContent='Ключ входа отсутствует. Войдите через школу и вернитесь на эту страницу.';return;}
     out.textContent='Проверяем XL…';
-    const r=await fetch('https://school.timofeeva-online.ru/api/v1/authorization/me?fields='+encodeURIComponent('{id,studentTagLinks{tagId}}'),{headers:{Accept:'application/json',Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(10000)});
+    const r=await fetch('https://school.timofeeva-online.ru/api/v1/authorization/me?fields='+encodeURIComponent('{id,leadAttributeValues{attributeId}}'),{headers:{Accept:'application/json',Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(10000)});
     const j=await r.json();
-    if(!r.ok||!j.success||!Array.isArray(j.body?.studentTagLinks)){out.textContent='XL не вернул список тегов. Проверить наличие тега не удалось.';return;}
-    out.textContent=j.body.studentTagLinks.some(t=>t.tagId==='T53bCGUwTkm-cUabkut_YQ')?'Тег «O-RADS: пробный был» найден.':'Тег «O-RADS: пробный был» не найден.';
+    if(!r.ok||!j.success||!Array.isArray(j.body?.leadAttributeValues)){out.textContent='XL не вернул пользовательские атрибуты. HTTP '+r.status+'. Проверка недоступна.';return;}
+    out.textContent='XL вернул пользовательские атрибуты. Количество: '+j.body.leadAttributeValues.length+'.';
   }catch{out.textContent='Не удалось связаться с XL. Повторите проверку.';}
 }
 document.getElementById('check').onclick=check;window.addEventListener('focus',check);check();

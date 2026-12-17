@@ -1,0 +1,17 @@
+name: Publish login test
+on:
+  push:
+    branches: [main]
+    paths: ['test.html', '.github/workflows/deploy-test.yml']
+jobs:
+  deploy-test:
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.YC_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.YC_SECRET }}
+      AWS_DEFAULT_REGION: ru-central1
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          aws --endpoint-url=https://storage.yandexcloud.net s3 cp test.html s3://orads.timofeeva-online.ru/test --content-type 'text/html; charset=utf-8' --cache-control 'no-store'

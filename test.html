@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Проверка входа O-RADS</title>
+<style>body{font:17px system-ui;background:#f6eeee;color:#57252a;margin:0;padding:24px}main{max-width:560px;margin:8vh auto;background:white;border-radius:20px;padding:24px}button,a{font:inherit}button,.link{display:inline-block;background:#752b2d;color:white;border:0;border-radius:12px;padding:12px 18px;text-decoration:none;cursor:pointer;margin:6px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<main><h1>Проверка входа O-RADS</h1><p>Войдите через школу, затем вернитесь в эту вкладку.</p><a class="link" target="_blank" rel="noopener" href="https://school.timofeeva-online.ru/learn/MsUmf5w010u7GnQxUhiGHg/theory?app=1">Войти через школу</a><p><button id="check">Проверить вход и тег</button></p><pre id="result" role="status">Проверка ещё не выполнена.</pre></main>
+<script>
+async function check(){
+  const out=document.getElementById('result');
+  try{
+    const pass=JSON.parse(localStorage.getItem('orads_a')||'null');
+    const token=localStorage.getItem('orads_at')||pass?.t;
+    if(!token){out.textContent='Ключ входа отсутствует. Войдите через школу и вернитесь на эту страницу.';return;}
+    out.textContent='Проверяем XL…';
+    const r=await fetch('https://school.timofeeva-online.ru/api/v1/authorization/me?fields='+encodeURIComponent('{id,studentTagLinks{tagId}}'),{headers:{Accept:'application/json',Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(10000)});
+    const j=await r.json();
+    if(!r.ok||!j.success||!Array.isArray(j.body?.studentTagLinks)){out.textContent='XL не вернул список тегов. Проверить наличие тега не удалось.';return;}
+    out.textContent=j.body.studentTagLinks.some(t=>t.tagId==='T53bCGUwTkm-cUabkut_YQ')?'Тег «O-RADS: пробный был» найден.':'Тег «O-RADS: пробный был» не найден.';
+  }catch{out.textContent='Не удалось связаться с XL. Повторите проверку.';}
+}
+document.getElementById('check').onclick=check;window.addEventListener('focus',check);check();
+</script></html>

@@ -4,6 +4,29 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const running = new WeakMap();
   let held;
+  const sidebar = matchMedia('(min-width:1100px)');
+  let tabs;
+  function align() {
+    const active = tabs?.querySelector('button.on');
+    if (!active || sidebar.matches) return;
+    tabs.style.setProperty('--tab-center', (active.offsetLeft + active.offsetWidth / 2) + 'px');
+  }
+  const resize = new ResizeObserver(align);
+  const selection = new MutationObserver(align);
+  function attach() {
+    const next = document.getElementById('ozTabs');
+    if (tabs === next) return;
+    resize.disconnect();
+    selection.disconnect();
+    tabs = next;
+    if (!tabs) return;
+    resize.observe(tabs);
+    selection.observe(tabs,{subtree:true,attributes:true,attributeFilter:['class']});
+    align();
+  }
+  new MutationObserver(attach).observe(document.body,{childList:true,subtree:true});
+  attach();
+  sidebar.addEventListener('change',align);
 
   function target(e) {
     const el = e.target.closest?.(controls);
@@ -37,6 +60,24 @@
   function down(el, e) {
     release(held);
     if (!el || !el.animate) return;
+    if (!sidebar.matches && el.matches('#ozTabs button')) {
+      if (!reduced.matches) {
+        el.animate([1,.9118,1.0441,1].map(scale=>({transform:'scale('+scale+')'})),
+          {duration:350,easing:'ease-in-out'});
+        el.querySelector('.tab-glass')?.remove();
+        const glass = document.createElement('i');
+        glass.className = 'tab-glass';
+        el.append(glass);
+        const pulse = glass.animate([
+          {opacity:0,transform:'scale(.72)'},
+          {opacity:1,transform:'scale(1)',offset:.28},
+          {opacity:.9,transform:'scale(.94)',offset:.5},
+          {opacity:0,transform:'scale(1.08)'}
+        ],543);
+        pulse.onfinish = pulse.oncancel = () => glass.remove();
+      }
+      return;
+    }
     // The original answer buttons already have the reference pointer animation.
     if (e.pointerId != null && el.matches('#oz .opt')) return;
     const previous = running.get(el);

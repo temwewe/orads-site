@@ -210,6 +210,16 @@ html.tgib body{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-sc
   #oz .opt.press,#oz .opt:active,#oz .row.ed,#oz .cheat{transform:none!important;transition:none!important}
 }
 </style>
+<style>
+@media (width < 1100px) {
+  #oz #ozTabs::before{content:"";position:absolute;top:0;left:var(--tab-center,-50px);transform:translateX(-50%);width:28px;height:3px;border-radius:9px;background:#752b2d;pointer-events:none}
+  #oz #ozTabs button{isolation:isolate;position:relative;-webkit-tap-highlight-color:transparent}
+  #oz #ozTabs .tab-glass{position:absolute;inset:0;margin:auto;z-index:-1;pointer-events:none;width:90%;max-width:72px;height:52px;border-radius:99px;background:linear-gradient(155deg,#ffffff88,transparent 55%),rgba(117,43,45,.14);box-shadow:inset 0 1px 2px #fff9,inset 0 -2px 6px #752b2d22,0 3px 9px #752b2d22}
+}
+@media (width < 1100px) and (prefers-reduced-motion:no-preference) {
+  #oz #ozTabs::before{transition:left 350ms cubic-bezier(.2,.8,.2,1)}
+}
+</style>
 <script defer src="press.js"></script>
 <script src="reader.js"></script>
 <script>

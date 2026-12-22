@@ -220,6 +220,33 @@ html.tgib body{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-sc
   #oz #ozTabs::before{transition:left 350ms cubic-bezier(.2,.8,.2,1)}
 }
 </style>
+<style>
+#oz #ozFinder,#ozSearchDialog button,#oz #homeSearch{-webkit-tap-highlight-color:transparent;border-radius:16px}
+#oz #ozFinder,#ozSearchDialog header button,#ozSearchDialog .osField button{border-radius:50%}
+#ozSearchDialog button.osRow{padding:14px 10px;border-radius:16px;box-sizing:border-box}
+#ozSearchDialog .osRow+.osRow{border-top:none}
+#ozSearchDialog .osRows{gap:3px}
+#oz #homeSearch{display:flex;align-items:center;gap:10px;padding:0 15px;height:48px;width:100%;background:white;color:#70696b;font:inherit;border:1px solid var(--ln);cursor:pointer;margin-bottom:16px}
+#oz #homeSearch svg{width:20px;height:20px}
+#oz:has(#homeSearch) #ozFinder{display:none}
+#oz .tiles.readerHome{display:block;margin:0 0 14px}
+#oz #ozGo.tile.on{width:100%;position:relative;overflow:hidden;isolation:isolate;border:0;border-radius:23px;background:linear-gradient(115deg,#662329,#9c4848);color:white;padding:22px;gap:0;align-items:flex-start;cursor:pointer}
+#oz #ozGo.tile.on:after{content:'';position:absolute;z-index:-1;right:-89px;top:-35px;width:230px;height:230px;background:repeating-radial-gradient(circle,transparent 0 8px,#ffffff23 9px 10px);border-radius:50%}
+#oz #ozGo.tile.on b{font-size:30px;letter-spacing:-1px}
+#oz #ozGo.tile.on small{color:white;font-size:14px}
+#oz #ozGo.tile.on span{background:white;color:#752b2d;padding:13px 19px;border-radius:30px;font:600 14px system-ui;margin-top:27px}
+#oz #homeTools{min-width:0;margin:6px 0 18px}
+#oz #homeTools .toolsHead{display:flex;align-items:center;min-height:44px}
+#oz #homeTools h2{margin:0 auto 0 0;font:650 17px system-ui}
+#oz #homeTools button{border:0;background:none;color:#752b2d;border-radius:50%;width:44px;height:44px;font-size:24px;cursor:pointer}
+#oz #homeTools button:disabled{opacity:.3}
+#oz #homeTools .toolsRail{display:flex;overflow-x:auto;gap:10px;scroll-snap-type:x mandatory;scrollbar-width:none;padding:5px 0 10px}
+#oz #homeTools .tile.off{flex:1 0 152px;min-height:112px;padding:13px;scroll-snap-align:start;opacity:1;background:rgba(255,255,255,.78);gap:10px;justify-content:space-between}
+#oz #homeTools .tile b{font-size:14px}
+#oz #homeTools .tile small{font-size:12px}
+#oz #homeTools .toolsTrack{width:62px;height:3px;background:#a5898933;border-radius:4px;margin:2px auto}
+#oz #homeTools .toolsTrack i{display:block;width:22px;height:3px;background:#752b2d;border-radius:4px}
+</style>
 <script defer src="press.js"></script>
 <script src="reader.js"></script>
 <script>

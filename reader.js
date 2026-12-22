@@ -97,12 +97,48 @@ window.ozReader = (() => {
       expire(k,at);
     } catch {}
   }
+  function layoutHome(button) {
+    const grid=button?.closest('.tiles');
+    if(!grid || grid.classList.contains('readerHome'))return;
+    const tools=[...grid.querySelectorAll('.tile.off')];
+    if(!tools.length)return;
+    const finder=document.getElementById('ozFinder');
+    if(finder){
+      const search=document.createElement('button');
+      search.id='homeSearch';search.type='button';
+      search.innerHTML=finder.innerHTML;
+      search.append('Поиск по справочнику');
+      search.onclick=()=>finder.click();
+      grid.before(search);
+    }
+    grid.classList.add('readerHome');
+    button.innerHTML='<b>O-RADS US</b><small>Яичники и придатки</small><span>Начать расчёт　→</span>';
+    const panel=document.createElement('section');
+    panel.id='homeTools';
+    panel.innerHTML='<div class="toolsHead"><h2>Инструменты</h2><button aria-label="Предыдущие инструменты">‹</button><button aria-label="Следующие инструменты">›</button></div><div class="toolsRail"></div><div class="toolsTrack"><i></i></div>';
+    grid.after(panel);
+    const rail=panel.querySelector('.toolsRail'),[prev,next]=panel.querySelectorAll('button');
+    rail.append(...tools);
+    const track=panel.querySelector('.toolsTrack');
+    function sync(){
+      const max=rail.scrollWidth-rail.clientWidth;
+      prev.hidden=next.hidden=track.hidden=max<=1;
+      prev.disabled=rail.scrollLeft<1;
+      next.disabled=rail.scrollLeft>=max-1;
+      track.firstChild.style.transform='translateX('+40*Math.max(0,Math.min(1,rail.scrollLeft/(max||1)))+'px)';
+    }
+    [prev,next].forEach((b,i)=>b.onclick=()=>rail.scrollBy({left:(i?1:-1)*(tools[0].offsetWidth+10),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));
+    rail.onscroll=sync;
+    new ResizeObserver(sync).observe(rail);
+    sync();
+  }
   function mount(path, tab, nodes, open) {
     if(!document.getElementById('ozFinder'))ozSearch(nodes,window.ozLexicon||[],window.ozReferenceTables||[]);
     const k=key();
     if (!k) return;
     if (tab!=='home' || path.length!==1) return;
     const button=document.getElementById('ozGo');
+    layoutHome(button);
     const draft=read(k,nodes);
     if (!button || !draft) return;
     expire(k,draft.at);
@@ -123,7 +159,7 @@ window.ozReader = (() => {
       open(saved.route);
     };
     restart.onclick=()=>{forget(k);button.click();};
-    button.closest('.tiles')?.before(card);
+    button.closest('.tiles')?.after(card);
   }
   function install(html) {
     active=false;lastPath=null;lastTab=null;started=null;lastStep=null;

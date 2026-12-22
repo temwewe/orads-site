@@ -89,9 +89,12 @@
     const rgb = style.color.match(/[\d.]+/g)?.map(Number);
     const lightText = rgb && rgb[0]*.299 + rgb[1]*.587 + rgb[2]*.114 > 170;
     const frame = {};
+    const search=el.matches('#ozFinder,#homeSearch,#ozSearchDialog button');
     if (!reduced.matches && style.display !== 'inline') frame.scale = '0.98';
     const nativeHighlight = e.pointerId != null && el.matches('#oz .row.ed,#oz .cheat');
-    if (!nativeHighlight) {
+    if (search) {
+      frame.backgroundColor=el.closest('header')||el.id==='ozFinder'?'rgba(255,255,255,.2)':'#f6e8e9';
+    } else if (!nativeHighlight) {
       if (lightText || style.backgroundImage !== 'none') {
         frame.filter = 'brightness(.86)';
         frame.boxShadow = 'inset 0 0 0 2px rgba(255,255,255,.32)';

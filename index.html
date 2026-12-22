@@ -289,10 +289,14 @@ html.tgib body{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-sc
 #oz #ozMain:has(.dyseg,.cyf) button{-webkit-tap-highlight-color:transparent}
 </style>
 <style>
-#oz #ozMain:has(.ozCompact){color-scheme:light}
+#oz:has(#ozMain .ozCompact){color-scheme:light;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 92% 18%,#f2dedf,transparent 44%),radial-gradient(ellipse at 0% 54%,#ece7ed,transparent 40%),#f7f7f9}
 #oz #ozMain .ozCompact{--shine:inset 0 1px 2px white,0 5px 16px #6225360a;--pane:linear-gradient(135deg,#fffffff5,#ffffffa6)}
-#oz #ozMain .ozCompact :is(.mec,.ozQuick .meb,.ozInfo){border:1px solid white;border-radius:23px;background:var(--pane);box-shadow:var(--shine);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-#oz #ozMain .ozCompact :is(.meh,.ozQuick,.ozLogout){background:none;border:0;box-shadow:none;padding:0;backdrop-filter:none}
+#oz #ozMain .ozCompact :is(.ozPlan,.merep,.ozQuick .meb,.ozInfo){border:1px solid white;border-radius:23px;background:var(--pane);box-shadow:var(--shine);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#oz #ozMain .ozCompact .mec:is(.meh,.ozQuick,.ozLogout){background:none;border:0;box-shadow:none;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+#oz #ozMain .ozCompact .ozPlan{padding:14px}
+#oz #ozMain .ozCompact .ozPlanTitle{display:flex;align-items:center;justify-content:space-between;font-size:16px;gap:6px}
+#oz #ozMain .ozCompact .ozPlanTitle small{font:600 11px system-ui;color:#226548;background:#e4f4eb;border-radius:20px;padding:5px 10px}
+#oz #ozMain .ozCompact .ozPlanTitle small.expired{background:#f5e8e9;color:#752b2d}
 #oz #ozMain .ozCompact .meh{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px}
 #oz #ozMain .ozCompact .mehn{max-width:100%;overflow-wrap:anywhere}
 #oz #ozMain .ozCompact .meav{display:grid;place-items:center;width:58px;height:58px;flex:none;border-radius:50%;background:linear-gradient(145deg,#fff,#ecd4d7);color:#752b2d;font:650 18px system-ui;box-shadow:var(--shine)}
@@ -1575,11 +1579,17 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
     if(!profile||!actions)return;
     const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
     profile.classList.add('ozCompact');
-    const account=actions.previousElementSibling;
-    if(account?.querySelector('.mer')){
-      account.append(pay,manageButton);
-      actions.classList.add('ozQuick');
-    }
+    const account=profile.querySelector('.mer')?.closest('.mec')||document.createElement('div');
+    const expired=!!account.querySelector('.mer b.no')||pay.textContent.trim()==='Оформить подписку';
+    const title=document.createElement('div');
+    title.className='ozPlanTitle';
+    title.innerHTML='<b>O-RADS US</b><small></small>';
+    title.lastChild.textContent=expired?'Закончилась':'Активна';
+    title.lastChild.classList.toggle('expired',expired);
+    account.classList.add('mec','ozPlan');
+    account.replaceChildren(title,pay,manageButton);
+    if(!account.isConnected)actions.before(account);
+    actions.classList.add('ozQuick');
     for(const [selector,title,path] of [
       ['a.meb','Мои курсы','M2 9L12 4L22 9L12 14ZM6 12V17Q12 22 18 17V12M22 9V16'],
       ['#ozSup','Поддержка','M3 5Q3 3 6 3H18Q21 3 21 6V15Q21 18 18 18H9L3 22ZM8 9H16M8 13H13'],
@@ -1625,9 +1635,9 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
     button.onclick = manage;
     pay.after(button);
     compactProfile(pay,button);
-    document.querySelectorAll('#ozMain .mesm, #ozMain p').forEach(note => {
+    document.querySelectorAll('#ozMain .ozCompact > .mesm').forEach(note => {
       if (/Автопродление включено|Подписка продлевается автоматически|Бесплатный доступ от школы/.test(note.textContent.replace(/\s+/g,' ')))
-        note.textContent = 'Статус продления можно проверить в разделе «Управлять подпиской».';
+        note.remove();
     });
   }
   new MutationObserver(attach).observe(document.body,{childList:true,subtree:true});

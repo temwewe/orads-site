@@ -105,6 +105,34 @@ html.tgib body{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-sc
 .oz-tc .oz-b[disabled]{opacity:.4;cursor:default}
 @keyframes ozTcF{from{opacity:0}}@keyframes ozTcU{from{transform:translateY(40px);opacity:0}}
 </style>
+<style>
+#ozPlan{box-sizing:border-box;width:min(420px,calc(100vw - 28px));max-width:100%;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;border:0;border-radius:24px;padding:20px;margin:auto;background:white;color:#282326;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;box-shadow:0 12px 50px #240a1340}
+#ozPlan::backdrop{background:#21131766;backdrop-filter:blur(5px)}
+#ozPlan header{display:flex;align-items:center;justify-content:space-between;margin:-6px -9px 14px 0}
+#ozPlan h2{margin:0;font-size:clamp(18px,5.1vw,21px);line-height:1.2;letter-spacing:-.45px;outline:none}
+#ozPlan strong{font-size:16px;display:block}
+#ozPlan button{border:0;background:none;color:#752b2d;cursor:pointer;font:inherit;font-weight:600}
+#ozPlan header button{display:grid;place-items:center;flex:none;width:44px;height:44px}
+#ozPlan header svg{box-sizing:content-box;background:#f4f2f2;padding:6px;border-radius:50%;color:#585254}
+#ozPlan .badge{display:flex;align-items:center;gap:7px;font-size:14px;color:#686365;margin-top:3px}
+#ozPlan .badge:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+#ozPlan .enabled{color:#21744e}
+#ozPlan dl{margin:18px 0;background:#f8f6f6;border-radius:16px;padding:3px 14px;font-size:14px}
+#ozPlan dl div{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap;padding:12px 0}
+#ozPlan dl div+div{border-top:1px solid #e8e4e4}
+#ozPlan dt{color:#6e6667}
+#ozPlan dd{margin:0 0 0 auto;font-weight:600}
+#ozPlan section button{width:100%;min-height:48px;padding:12px 8px;border-radius:14px;font-size:16px}
+#ozPlan .cancel{color:#a12729;background:#fff3f2;border:1px solid #efcdcc}
+#ozPlan .primary{background:#752b2d;color:white}
+#ozPlan .danger{background:#a82d32}
+#ozPlan .secondary{margin-top:9px;background:#f5f2f2;color:#393235}
+#ozPlan button:disabled{opacity:.6;cursor:wait}
+#ozPlan .hint,#ozPlan a{display:block;color:#716b6d;text-align:center;font-size:14px;margin:12px 0 0;text-wrap:balance}
+#ozPlan a{color:#752b2d;padding:8px}
+#ozPlan .notice{text-wrap:balance;background:#f6eeee;color:#692629;padding:14px;border-radius:14px;font-weight:600}
+#ozPlan article+article{border-top:1px solid #e8e4e4;margin-top:20px;padding-top:20px}
+</style>
 </head>
 <body>
 <div id="gate" hidden>
@@ -772,22 +800,143 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
     opt.cache = 'no-store'; if (ctl) opt.signal = ctl.signal;
     return fetch(url, opt).then(function (r) { clearTimeout(tm); return r; }, function (e) { clearTimeout(tm); throw e; });
   }
-  // Only ask about cancellation on a confirmed change for this student's O-RADS plan.
-  window.ozRenewalState = async function(){
-    const user=window.OZAPP, p=pass();
-    if(!p?.s || !user?.isCurrentStudent?.() || !navigator.onLine)return;
-    const token=ls.get('orads_at')||p.t;
-    if(!token)return;
-    try {
-      const fields='{id,state,endDate,product{id}}';
-      const response=await sfetch(SCHOOL+'student/subscription?take=100&fields='+encodeURIComponent(fields),
-        {headers:{Accept:'application/json',Authorization:'Bearer '+token}},7000);
-      if(!response.ok||!user.isCurrentStudent())return;
+  // Only the signed-in student's O-RADS subscriptions are eligible.
+  const planProducts=['_5CaLNE0tUq6l62t2FXv0Q','X-n6AByLXUeGhUfOyUEu6Q'];
+  const planEndpoint=SCHOOL+'student/subscription';
+  function planSession(){
+    const owner=String(pass()?.s||'');
+    const current=()=>owner && String(pass()?.s||'')===owner && window.OZAPP?.studentId===owner && window.OZAPP.isCurrentStudent();
+    async function request(url,body){
+      if(!current()||navigator.onLine===false)throw Error('offline');
+      const token=ls.get('orads_at')||pass()?.t;
+      if(!token)throw Error('login');
+      const headers={Accept:'application/json',Authorization:'Bearer '+token};
+      const options={headers,redirect:'error'};
+      if(body){
+        headers['Content-Type']='application/json';
+        options.method='PUT';options.body=JSON.stringify(body);
+      }
+      const response=await sfetch(url,options,12000);
       const data=await response.json();
-      if(!data.success||!Array.isArray(data.body?.items))return;
-      const items=data.body.items.filter(x=>['_5CaLNE0tUq6l62t2FXv0Q','X-n6AByLXUeGhUfOyUEu6Q'].includes(x.product?.id));
-      window.ozReader?.renewal(p.s,items);
+      if(!response.ok||data.success!==true||!current())throw Error('unconfirmed');
+      return data.body;
+    }
+    async function list(){
+      const fields='{id,beginDate,endDate,creditEndDate,state,paymentMethodId,product{id,subsPrice},currentSuspension{id}}';
+      const data=await request(planEndpoint+'?take=100&fields='+encodeURIComponent(fields));
+      if(!Array.isArray(data?.items))throw Error('missing');
+      return data.items.filter(x=>x.id&&planProducts.includes(x.product?.id));
+    }
+    return {owner,current,list,request};
+  }
+  window.ozRenewalState=async function(){
+    if(document.getElementById('ozPlan'))return;
+    const session=planSession();
+    try{
+      const plans=await session.list();
+      if(!document.getElementById('ozPlan'))window.ozReader?.renewal(session.owner,plans);
     }catch{}
+  };
+  window.ozManagePlan=function(){
+    if(document.getElementById('ozPlan'))return;
+    const session=planSession(),panel=document.createElement('dialog');
+    panel.id='ozPlan';panel.setAttribute('aria-labelledby','ozPlanTitle');
+    panel.innerHTML=`<header><h2 id="ozPlanTitle" tabindex="-1">Управление подпиской</h2>
+      <button type="button" aria-label="Закрыть"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"/></svg></button></header>
+      <section aria-live="polite"></section>`;
+    const content=panel.querySelector('section'),title=panel.querySelector('h2'),close=panel.querySelector('button');
+    const date=v=>v&&Number.isFinite(Date.parse(v))?new Date(v).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'';
+    const price=p=>Number(p.product.subsPrice)>0?Number(p.product.subsPrice).toLocaleString('ru-RU')+' ₽':'';
+    const expired=p=>!!p.endDate&&Date.parse(p.endDate)<=Date.now();
+    const eligible=p=>!p.currentSuspension&&date(p.endDate)&&!expired(p)&&['active','paused'].includes(p.state);
+    const same=(a,b)=>a&&b&&a.id===b.id&&a.product.id===b.product.id&&a.state===b.state&&
+      a.endDate===b.endDate&&price(a)===price(b)&&a.paymentMethodId===b.paymentMethodId&&eligible(b);
+    let busy=false;
+    function add(parent,tag,text,cls){
+      const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;parent.append(el);return el;
+    }
+    function action(root,label,fn,cls=''){
+      const b=add(root,'button',label,cls);b.type='button';b.onclick=fn;return b;
+    }
+    function start(label){
+      content.replaceChildren();title.textContent=label;panel.scrollTop=0;title.focus({preventScroll:true});
+    }
+    function fallback(){
+      const a=add(content,'a','Открыть подписки в школе ↗');
+      a.href='https://school.timofeeva-online.ru/access';a.target='_blank';a.rel='noopener noreferrer';
+    }
+    function failure(message){
+      start('Управление подпиской');
+      add(content,'p',message);
+      action(content,'Обновить статус',load,'primary');fallback();
+    }
+    function display(plans,notice){
+      start('Управление подпиской');
+      if(notice)add(content,'p',notice,'notice');
+      if(!plans.length)add(content,'p','В этом аккаунте подписка O-RADS US не найдена. Если доступ выдан школой, он может действовать без подписки.');
+      const current=plans.filter(p=>!expired(p)||Date.parse(p.creditEndDate)>Date.now());
+      const shown=current.length?current:plans.sort((a,b)=>Date.parse(b.endDate)-Date.parse(a.endDate)).slice(0,1);
+      for(const p of shown){
+        const paused=p.state==='paused',active=p.state==='active';
+        const card=add(content,'article','');
+        add(card,'strong','Справочник O-RADS US');
+        const status=p.currentSuspension?'Доступ приостановлен':expired(p)?(Date.parse(p.creditEndDate)>Date.now()?'Платёж просрочен':'Срок подписки истёк'):paused?'Автопродление отключено':active?'Подписка активна':'Статус уточняется';
+        add(card,'div',status,eligible(p)&&active?'badge enabled':'badge');
+        const dl=add(card,'dl','');
+        function row(name,value){if(!value)return;const r=add(dl,'div','');add(r,'dt',name);add(r,'dd',value)}
+        row('Дата начала',date(p.beginDate));
+        row('Стоимость в месяц',price(p));
+        row(active&&eligible(p)?'Следующий платёж':'Доступ до',date(expired(p)&&Date.parse(p.creditEndDate)>Date.now()?p.creditEndDate:p.endDate));
+        if(eligible(p)){
+          row('Автопродление',paused?'Отключено':'Включено');
+          if(active||price(p)){
+            action(card,paused?'Возобновить подписку':'Отменить подписку',()=>confirmPlan(p),paused?'primary':'cancel');
+            add(card,'p',paused?'Автоматических списаний не будет.':'После отмены доступ сохранится до '+date(p.endDate),'hint');
+          }
+        }
+      }
+      if(!shown.length||shown.some(p=>!eligible(p)||!price(p)))fallback();
+    }
+    function confirmPlan(p){
+      const stop=p.state==='active';
+      start(stop?'Отменить подписку?':'Возобновить подписку?');
+      add(content,'strong','Справочник O-RADS US');
+      add(content,'p',stop?'Автопродление отключится. Следующего списания не будет.':'Автопродление включится. Ежемесячный платёж — '+price(p)+'.');
+      add(content,'p',(stop?'Доступ сохранится до ':'Следующий платёж — ')+date(p.endDate),'notice');
+      const yes=action(content,stop?'Да, отменить подписку':'Да, возобновить подписку',async()=>{
+        if(busy||!panel.open)return;
+        busy=true;close.disabled=yes.disabled=no.disabled=true;
+        yes.textContent='Проверяем подписку…';
+        try{
+          const before=await session.list();
+          if(!same(p,before.find(x=>x.id===p.id)))return display(before,'Данные изменились. Проверьте условия ещё раз.');
+          const state=stop?'paused':'active';
+          yes.textContent=stop?'Отключаем продление…':'Включаем продление…';
+          await session.request(planEndpoint,{id:p.id,state:{value:state}});
+          const after=await session.list();
+          if(!after.some(x=>x.id===p.id&&x.state===state))throw Error('unconfirmed');
+          display(after,stop?'Подписка отменена. Автопродление отключено.':'Подписка возобновлена.');
+          window.ozReader?.renewal(session.owner,after);
+        }catch{
+          failure('Не удалось подтвердить изменение в школе. Обновите статус перед повторной попыткой.');
+        }finally{busy=false;close.disabled=false}
+      },stop?'primary danger':'primary');
+      const no=action(content,stop?'Оставить подписку':'Не возобновлять',load,'secondary');
+      no.focus({preventScroll:true});
+    }
+    async function load(){
+      start('Управление подпиской');add(content,'p','Загружаем данные подписки…');
+      try{
+        const plans=await session.list();
+        if(!panel.open)return;
+        display(plans);
+        window.ozReader?.renewal(session.owner,plans);
+      }catch{failure('Не удалось получить данные подписки. Проверьте подключение и вход в школу.')}
+    }
+    close.onclick=()=>panel.close();
+    panel.oncancel=e=>{if(busy)e.preventDefault()};
+    panel.onclose=()=>panel.remove();
+    document.body.append(panel);panel.showModal();load();
   };
   window.ozPartnerStats = async function(){
     const user=window.OZAPP, p=pass();
@@ -1277,7 +1426,7 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
 
 <script>
 (() => {
-  const url = 'https://school.timofeeva-online.ru/access';
+
   function paymentHelp(host) {
     if (!host || host.querySelector('.oz-payment-help')) return;
     const note = document.createElement('div');
@@ -1307,29 +1456,7 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
     host.append(note);
   }
   paymentHelp(document.getElementById('gPay'));
-  function manage() {
-    window.ozRenewalState?.();
-    const panel = document.createElement('dialog');
-    panel.setAttribute('aria-label','Управление подпиской O-RADS US');
-    panel.style.cssText = 'width:min(960px,96vw);height:92dvh;max-width:96vw;max-height:96dvh;padding:0;border:0;border-radius:16px;color:#332629;background:white;font:15px/1.4 system-ui;margin:auto';
-    panel.innerHTML = `<div style="display:flex;flex-direction:column;height:100%">
-      <header style="padding:14px 18px">
-        <button type="button" style="float:right;padding:6px 12px;color:#772d31;background:#f7eeee;border:0;border-radius:8px;cursor:pointer">Закрыть</button>
-        <strong>Подписка O-RADS US</strong>
-        <p style="margin:10px 0 0">В разделе «Подписки» нажмите ⋯ у справочника и выберите «Остановить продление». Доступ сохранится до конца оплаченного периода.</p>
-      </header>
-      <iframe title="Доступы и оплаты XL" referrerpolicy="no-referrer" style="width:100%;flex:1;min-height:0;border:0"></iframe>
-      <a style="padding:12px 18px;color:#772d31" target="_blank" rel="noopener noreferrer" href="${url}">Открыть в отдельной вкладке</a>
-    </div>`;
-    panel.querySelector('button').onclick = () => panel.close();
-    panel.querySelector('iframe').style.minHeight = '240px';
-    panel.firstElementChild.style.overflowY = 'auto';
-    paymentHelp(panel.firstElementChild);
-    panel.onclose = () => { panel.remove(); window.ozRenewalState?.(); };
-    document.body.append(panel);
-    panel.showModal();
-    panel.querySelector('iframe').src = url;
-  }
+  function manage() { window.ozManagePlan(); }
   function attach() {
     const invite=document.querySelector('#ozMain .meinv');
     if(invite&&invite.getClientRects().length&&!invite.dataset.ozStats&&window.ozPartnerStats){

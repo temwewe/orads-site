@@ -288,6 +288,30 @@ html.tgib body{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-sc
 #oz #ozMain #ozDySv{background:linear-gradient(165deg,#a9565d,#752b2d 72%);box-shadow:inset 0 2px 3px #ffffff66,0 5px 12px #752b2d24;color:white}
 #oz #ozMain:has(.dyseg,.cyf) button{-webkit-tap-highlight-color:transparent}
 </style>
+<style>
+#oz #ozMain:has(.ozCompact){color-scheme:light;background:radial-gradient(ellipse at 92% 18%,#f2dedf,transparent 44%),radial-gradient(ellipse at 0 54%,#ece7ed,transparent 40%),#f7f7f9}
+#oz #ozMain .ozCompact{--shine:inset 0 1px 2px white,0 5px 16px #6225360a;--pane:linear-gradient(135deg,#fffffff5,#ffffffa6)}
+#oz #ozMain .ozCompact :is(.mec,.ozQuick .meb,.ozInfo){border:1px solid white;border-radius:23px;background:var(--pane);box-shadow:var(--shine);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#oz #ozMain .ozCompact :is(.meh,.ozQuick,.ozLogout){background:none;border:0;box-shadow:none;padding:0;backdrop-filter:none}
+#oz #ozMain .ozCompact .meh{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px}
+#oz #ozMain .ozCompact .mehn{max-width:100%;overflow-wrap:anywhere}
+#oz #ozMain .ozCompact .meav{display:grid;place-items:center;width:58px;height:58px;flex:none;border-radius:50%;background:linear-gradient(145deg,#fff,#ecd4d7);color:#752b2d;font:650 18px system-ui;box-shadow:var(--shine)}
+#oz #ozMain .ozCompact .meed{position:absolute;right:0;top:6px;display:grid;place-items:center;width:44px;height:44px;padding:0;font-size:0;border-radius:50%;color:#752b2d}
+#oz #ozMain .ozCompact .meed svg{width:18px;height:18px}
+#oz #ozMain .ozCompact .meb{border-radius:26px;min-height:44px;-webkit-tap-highlight-color:transparent}
+#oz #ozMain .ozCompact #ozPay{margin-top:14px}
+#oz #ozMain .ozCompact #manageProfile{background:#f5e8e9;box-shadow:var(--shine);color:#752b2d;border:0}
+#oz #ozMain .ozCompact .ozQuick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(88px,30%),1fr));gap:7px}
+#oz #ozMain .ozCompact .ozQuick .meb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;margin:0;padding:14px 2px;min-width:0;font:500 12px/1.3 system-ui;color:#292326;border-radius:18px;white-space:normal}
+#oz #ozMain .ozCompact :is(.ozQuick,.ozInfo) svg{width:21px;height:21px;color:#752b2d;flex:none}
+#oz #ozMain .ozCompact .ozInfo{padding:2px 15px}
+#oz #ozMain .ozCompact summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;list-style:none;font:500 14px system-ui;border-radius:18px;-webkit-tap-highlight-color:transparent}
+#oz #ozMain .ozCompact summary::-webkit-details-marker{display:none}
+#oz #ozMain .ozCompact summary:after{content:'›';font:22px system-ui;color:#98878b;margin-left:auto}
+#oz #ozMain .ozCompact details[open] summary:after{transform:rotate(90deg)}
+#oz #ozMain .ozCompact .ozInfo p{font-size:13px;line-height:1.55;color:#5d5156;margin:3px 4px 13px}
+#oz #ozMain .ozCompact #ozOut{border:0;background:transparent;color:#752b2d;font-size:14px}
+</style>
 <script defer src="press.js"></script>
 <script src="reader.js"></script>
 <script>
@@ -1545,6 +1569,38 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
   }
   paymentHelp(document.getElementById('gPay'));
   function manage() { window.ozManagePlan(); }
+  function compactProfile(pay,manageButton){
+    const profile=pay.closest('.me'),actions=pay.closest('.mec');
+    if(!profile||!actions)return;
+    const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+    profile.classList.add('ozCompact');
+    const account=actions.previousElementSibling;
+    if(account?.querySelector('.mer')){
+      account.append(pay,manageButton);
+      actions.classList.add('ozQuick');
+    }
+    for(const [selector,title,path] of [
+      ['a.meb','Мои курсы','M2 9L12 4L22 9L12 14ZM6 12V17Q12 22 18 17V12M22 9V16'],
+      ['#ozSup','Поддержка','M3 5Q3 3 6 3H18Q21 3 21 6V15Q21 18 18 18H9L3 22ZM8 9H16M8 13H13'],
+      ['#ozInst','Установка','M5 13V20H19V13M12 3V15M7 10L12 15L17 10']
+    ]){
+      const el=actions.querySelector(selector);
+      if(el)el.innerHTML=icon(path)+title;
+    }
+    const name=profile.querySelector('.mehn b')?.textContent.trim();
+    const avatar=profile.querySelector('.meav');
+    if(name&&avatar)avatar.textContent=name.split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase();
+    const info=profile.querySelector('.medsc');
+    if(info?.querySelector('p')){
+      const details=document.createElement('details');
+      details.className='ozInfo';
+      details.innerHTML='<summary>'+icon('M5 2H15L20 7V22H5ZM14 2V8H20M9 12H16M9 16H15')+'Справочная информация</summary>';
+      details.append(...info.querySelectorAll('p'));
+      info.replaceWith(details);
+    }
+    const logout=profile.querySelector('#ozOut')?.closest('.mec');
+    if(logout){logout.classList.add('ozLogout');profile.append(logout)}
+  }
   function attach() {
     const invite=document.querySelector('#ozMain .meinv');
     if(invite&&invite.getClientRects().length&&!invite.dataset.ozStats&&window.ozPartnerStats){
@@ -1567,6 +1623,7 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
     button.textContent = 'Управлять подпиской';
     button.onclick = manage;
     pay.after(button);
+    compactProfile(pay,button);
     document.querySelectorAll('#ozMain .mesm, #ozMain p').forEach(note => {
       if (/Автопродление включено|Подписка продлевается автоматически|Бесплатный доступ от школы/.test(note.textContent.replace(/\s+/g,' ')))
         note.textContent = 'Статус продления можно проверить в разделе «Управлять подпиской».';

@@ -289,14 +289,15 @@ html.tgib body{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-sc
 #oz #ozMain:has(.dyseg,.cyf) button{-webkit-tap-highlight-color:transparent}
 </style>
 <style>
-#oz #ozMain:has(.ozCompact){color-scheme:light;background:radial-gradient(ellipse at 92% 18%,#f2dedf,transparent 44%),radial-gradient(ellipse at 0 54%,#ece7ed,transparent 40%),#f7f7f9}
+#oz #ozMain:has(.ozCompact){color-scheme:light}
 #oz #ozMain .ozCompact{--shine:inset 0 1px 2px white,0 5px 16px #6225360a;--pane:linear-gradient(135deg,#fffffff5,#ffffffa6)}
 #oz #ozMain .ozCompact :is(.mec,.ozQuick .meb,.ozInfo){border:1px solid white;border-radius:23px;background:var(--pane);box-shadow:var(--shine);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 #oz #ozMain .ozCompact :is(.meh,.ozQuick,.ozLogout){background:none;border:0;box-shadow:none;padding:0;backdrop-filter:none}
 #oz #ozMain .ozCompact .meh{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px}
 #oz #ozMain .ozCompact .mehn{max-width:100%;overflow-wrap:anywhere}
 #oz #ozMain .ozCompact .meav{display:grid;place-items:center;width:58px;height:58px;flex:none;border-radius:50%;background:linear-gradient(145deg,#fff,#ecd4d7);color:#752b2d;font:650 18px system-ui;box-shadow:var(--shine)}
-#oz #ozMain .ozCompact .meed{position:absolute;right:0;top:6px;display:grid;place-items:center;width:44px;height:44px;padding:0;font-size:0;border-radius:50%;color:#752b2d}
+#oz #ozMain .ozCompact .meed{position:absolute;right:0;top:7px;display:flex;align-items:center;justify-content:center;width:44px;height:44px;box-sizing:border-box;padding:0;gap:0;border-radius:50%;background:var(--pane);box-shadow:var(--shine);border:1px solid #752b2d12;color:#752b2d;-webkit-tap-highlight-color:transparent}
+#oz #ozMain .ozCompact .meed span{display:none}
 #oz #ozMain .ozCompact .meed svg{width:18px;height:18px}
 #oz #ozMain .ozCompact .meb{border-radius:26px;min-height:44px;-webkit-tap-highlight-color:transparent}
 #oz #ozMain .ozCompact #ozPay{margin-top:14px}

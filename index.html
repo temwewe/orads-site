@@ -294,7 +294,8 @@ html.tgib body{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-sc
 #oz #ozMain .ozCompact :is(.ozPlan,.merep,.ozQuick .meb,.ozInfo){border:1px solid white;border-radius:23px;background:var(--pane);box-shadow:var(--shine);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 #oz #ozMain .ozCompact .mec:is(.meh,.ozQuick,.ozLogout){background:none;border:0;box-shadow:none;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
 #oz #ozMain .ozCompact .ozPlan{padding:14px}
-#oz #ozMain .ozCompact .ozPlanTitle{display:flex;align-items:center;justify-content:space-between;font-size:16px;gap:6px}
+#oz #ozMain .ozCompact .ozPlanTitle{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:16px;gap:6px}
+#oz #ozMain .ozCompact .ozNextPayment:not(:empty){font:500 14px/1.4 system-ui;color:#544449;margin-top:10px}
 #oz #ozMain .ozCompact .ozPlanTitle small{font:600 11px system-ui;color:#226548;background:#e4f4eb;border-radius:20px;padding:5px 10px}
 #oz #ozMain .ozCompact .ozPlanTitle small.expired{background:#f5e8e9;color:#752b2d}
 #oz #ozMain .ozCompact .meh{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px}
@@ -944,6 +945,30 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
     }
     return {owner,current,list,request};
   }
+  const planDate=v=>v&&Number.isFinite(Date.parse(v))?new Date(v).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'';
+  const planPrice=p=>Number(p.product.subsPrice)>0?Number(p.product.subsPrice).toLocaleString('ru-RU')+' ₽':'';
+  window.ozProfilePlan=async function(status,line){
+    const session=planSession();
+    const until=planDate(window.OZAPP?.exp);
+    if(until&&!status.classList.contains('expired'))status.textContent='Активна до '+until;
+    try{
+      const plans=await session.list();
+      if(!session.current()||!line.isConnected)return;
+      const current=plans.filter(p=>Date.parse(p.endDate)>Date.now()&&['active','paused'].includes(p.state));
+      if(current.length!==1)return;
+      const p=current[0],date=planDate(p.endDate);
+      if(p.currentSuspension){
+        status.textContent='Приостановлена';
+        status.classList.add('expired');
+        return;
+      }
+      status.classList.remove('expired');
+      status.textContent='Активна до '+(until||date);
+      const amount=planPrice(p);
+      if(p.state==='paused')line.textContent='Автопродление отключено. Списаний не будет.';
+      else if(amount&&p.paymentMethodId)line.textContent='Спишется '+amount+' — '+date;
+    }catch{/* Keep the locally available access date offline. */}
+  };
   window.ozManagePlan=function(){
     if(document.getElementById('ozPlan'))return;
     const session=planSession(),panel=document.createElement('dialog');
@@ -952,8 +977,7 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
       <button type="button" aria-label="Закрыть"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"/></svg></button></header>
       <section aria-live="polite"></section>`;
     const content=panel.querySelector('section'),title=panel.querySelector('h2'),close=panel.querySelector('button');
-    const date=v=>v&&Number.isFinite(Date.parse(v))?new Date(v).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'';
-    const price=p=>Number(p.product.subsPrice)>0?Number(p.product.subsPrice).toLocaleString('ru-RU')+' ₽':'';
+    const date=planDate,price=planPrice;
     const expired=p=>!!p.endDate&&Date.parse(p.endDate)<=Date.now();
     const eligible=p=>!p.currentSuspension&&date(p.endDate)&&!expired(p)&&['active','paused'].includes(p.state);
     const same=(a,b)=>a&&b&&a.id===b.id&&a.product.id===b.product.id&&a.state===b.state&&
@@ -1052,7 +1076,7 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
     }
     close.onclick=()=>panel.close();
     panel.oncancel=e=>{if(busy)e.preventDefault()};
-    panel.onclose=()=>panel.remove();
+    panel.onclose=()=>{panel.remove();window.dispatchEvent(new Event('ozPlanClosed'))};
     document.body.append(panel);panel.showModal();load();
   };
   window.ozPartnerStats = async function(){
@@ -1588,6 +1612,7 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
     title.lastChild.classList.toggle('expired',expired);
     account.classList.add('mec','ozPlan');
     account.replaceChildren(title,pay,manageButton);
+    refreshProfilePlan();
     if(!account.isConnected)actions.before(account);
     actions.classList.add('ozQuick');
     for(const [selector,title,path] of [
@@ -1612,6 +1637,16 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
     const logout=profile.querySelector('#ozOut')?.closest('.mec');
     if(logout){logout.classList.add('ozLogout');profile.append(logout)}
   }
+  function refreshProfilePlan(){
+    const title=document.querySelector('#ozMain .ozPlanTitle');
+    if(!title)return;
+    const line=document.createElement('div');
+    line.className='ozNextPayment';
+    title.parentElement.querySelector('.ozNextPayment')?.remove();
+    title.after(line);
+    window.ozProfilePlan(title.lastChild,line);
+  }
+  window.addEventListener('ozPlanClosed',refreshProfilePlan);
   function attach() {
     const invite=document.querySelector('#ozMain .meinv');
     if(invite&&invite.getClientRects().length&&!invite.dataset.ozStats&&window.ozPartnerStats){

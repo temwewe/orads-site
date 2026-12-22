@@ -186,14 +186,13 @@ function ozSearch(nodes, terms, tables) {
   const icons=[
     icon('<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>'),
     icon('<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 4-5 5 6"/>'),
-    icon('<path d="M4 5h16M4 12h16M4 19h10"/>'),
     icon('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 10h18M10 10v11"/>')
   ];
   const opener=document.createElement('button');
   opener.id='ozFinder';opener.type='button';opener.setAttribute('aria-label','Поиск по справочнику');opener.innerHTML=magnify;
   bar.append(opener);
   const norm=s=>String(s||'').toLowerCase().replaceAll('ё','е').replace(/o[-‑– ]?rads|о[-‑– ]?радс/g,'orads').replace(/[^a-zа-я0-9]+/g,' ').trim();
-  const catalog=[],seen=new Set(),sections=['Термины','Иллюстрации','Разделы справочника','Инструменты'];
+  const catalog=[],seen=new Set(),sections=['Термины','Иллюстрации','Инструменты'];
   function add(group,title,body='',images=[],extra='',action=null){
     if(!title)return;
     const id=group+':'+norm(title);
@@ -211,18 +210,15 @@ function ozSearch(nodes, terms, tables) {
     addImages(n.qimg);addImages(n.nimg);
     const opts=n.groups?n.groups.flatMap(g=>g.opts):n.opts||[];
     for(const o of opts)addImages(o.img);
-    const notes=(n.notes||[]).filter(s=>typeof s==='string').map(s=>s.replace(/\{([A-H])\}/g,(_,ch)=>opts[ch.charCodeAt(0)-65]?.l||ch));
-    const text=[n.q,...notes].join('\n\n');
-    add(2,n.crumb||n.q,text,[...(n.qimg||[]),...(n.nimg||[])].filter(im=>im.u),opts.map(o=>o.l).join(' '));
   }
-  for(const [url,label,note] of tables)add(3,label,note,[],'таблицы pdf',url);
-  for(const [tab,label,hint] of [['dyn','Калькулятор динамики','Изменение размеров'],['cyc','Menses календарь','День цикла'],['rec','Последние случаи','История расчётов']])add(3,label,hint,[],'',tab);
+  for(const [url,label,note] of tables)add(2,label,note,[],'таблицы pdf',url);
+  for(const [tab,label,hint] of [['dyn','Калькулятор динамики','Изменение размеров'],['cyc','Menses календарь','День цикла'],['rec','Последние случаи','История расчётов']])add(2,label,hint,[],'',tab);
   const d=document.createElement('dialog');
   d.id='ozSearchDialog';d.setAttribute('aria-label','Поиск по справочнику');
   d.innerHTML='<header><button aria-label="Закрыть поиск">'+icon('<path d="m14 5-7 7 7 7"/>')+'</button><b>Поиск по справочнику</b></header><main><div class="osField">'+magnify+'<input id="ozQuery" placeholder="Термин, признак или инструмент" aria-label="Поисковый запрос" autocomplete="off" maxlength="96" enterkeyhint="search"><button aria-label="Очистить запрос" hidden>×</button></div><div class="osList"></div></main>';
   bar.after(d);
   const q=d.querySelector('input'), list=d.querySelector('.osList'),clear=d.querySelector('.osField button'),back=d.querySelector('header button');
-  const storage='orads:search:1:'+window.OZAPP.studentId;
+  const storage='orads:search:2:'+window.OZAPP.studentId;
   let recent=[],detail=false,scroll=0;
   try {const ids=JSON.parse(localStorage.getItem(storage));if(Array.isArray(ids))recent=ids.filter(i=>Number.isInteger(i)&&catalog[i]).slice(0,5)} catch{}
   const el=(parent,tag,text,cls)=>{
@@ -230,7 +226,7 @@ function ozSearch(nodes, terms, tables) {
   };
   function show(item){
     if(item.group===0||item.group===1||item.action?.startsWith('https://'))
-      window.ozUsage?.(['tool:term','tool:image','','tool:table'][item.group]);
+      window.ozUsage?.(['tool:term','tool:image','tool:table'][item.group]);
     recent=[item.id,...recent.filter(id=>id!==item.id)].slice(0,5);
     try{if(window.OZAPP.studentId)localStorage.setItem(storage,JSON.stringify(recent))}catch{}
     if(item.action){
@@ -268,7 +264,7 @@ function ozSearch(nodes, terms, tables) {
     if(!value){
       group('Недавно открывали',recent.map(i=>catalog[i]));
       group('Термины',catalog.filter(x=>x.group===0&&!recent.includes(x.id)).slice(0,5));
-      group('Инструменты',catalog.filter(x=>x.group===3));return;
+      group('Инструменты',catalog.filter(x=>x.group===2));return;
     }
     const aliases={'цб':'цветов','цдк':'васкуляр','папилла':'папилляр','мц':'цикл','узи':'узи','папиляр':'папилляр','кисты':'кист','киста':'кист'};
     const parts=value.split(' ').map(w=>aliases[w]||w);

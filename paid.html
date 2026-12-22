@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Доступ к справочнику O-RADS US</title>
+<style>body{margin:0} 
+      *{box-sizing:border-box}
+      body{display:block;position:fixed;inset:0;overflow:auto;background:#f7f5f4;color:#292526;font:16px/1.45 system-ui,sans-serif}
+      main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:20px 14px;gap:22px}
+      header{font-size:11px;letter-spacing:2px;color:#752b2d;font-weight:700}
+      section{margin:auto;width:min(100%,440px);padding:24px clamp(18px,5vw,36px) 28px;background:white;border-radius:26px;text-align:center;box-shadow:0 10px 40px #42151a0a}
+      h1{font-size:clamp(21px,5vw,26px);letter-spacing:-.7px;line-height:1.2;margin:8px 0 10px}
+      p{margin:0 auto 20px;color:#686264;font-size:15px;max-width:320px}
+      strong{color:#752b2d;white-space:nowrap}
+      a,button{color:#752b2d;font:inherit;cursor:pointer;text-underline-offset:3px}
+      button{border:0;background:none;padding:7px}
+      .open{display:block;position:relative;overflow:hidden;background:#752b2d;color:white;border-radius:15px;padding:15px 6px;font-weight:600;text-decoration:none}
+      .open:active{background:#582022}
+      .auto:after{content:'';position:absolute;inset:auto 0 0;height:4px;background:#eabdb2;transform-origin:left;animation:progress 2s linear both}
+      @keyframes progress{from{transform:scaleX(0)}}
+      small{display:block;color:#716b6b;font-size:13px;margin:10px 0}
+      footer{margin-top:22px;padding-top:18px;border-top:1px solid #eee9e7;font-size:14px}
+      footer a{display:inline-block;margin-top:8px}
+      nav{text-align:center;font-size:13px;color:#706869}
+      nav a{display:inline-block;padding:8px}
+      .wait{margin:32px auto;width:48px;height:48px;border:4px solid #f3e8e7;border-top-color:#752b2d;border-radius:50%;animation:spin 1s linear infinite}
+      @keyframes spin{to{transform:rotate(360deg)}}
+      .terminal{width:218px;height:176px;position:relative;animation:out .32s 2.24s both;isolation:isolate}
+.slot{position:absolute;bottom:5px;width:100%;height:57px;border-radius:22px;background:linear-gradient(115deg,#702333,#421020 75%,#591328);box-shadow:0 10px 12px -6px #54132269,inset 0 -2px 3px #340b18}
+.slot:before{content:'';position:absolute;inset:0 0 11px;border-radius:21px;background:linear-gradient(165deg,#ed9b9d,#b74c5c 35%,#88283c 76%,#68192c);box-shadow:inset 0 2px 2px #ffd6cb,inset 0 -3px 4px #5a1127}
+.slot:after{content:'';position:absolute;top:15px;left:19px;width:180px;height:10px;border-radius:10px;background:#210c16;box-shadow:0 2px 1px #ffc3bf99,0 -2px 2px #500f19,inset 0 3px 4px #090409}
+.mask{overflow:hidden;position:absolute;inset:0 0 38px}
+.bank{width:146px;height:92px;position:absolute;left:36px;bottom:13px;border-radius:12px;background:linear-gradient(128deg,#ffd8ce 0%,#d88787 8%,#ad4356 33%,#782039 72%,#a83f51);color:#fff5e9;box-shadow:inset 0 1px 2px #ffded4,inset -2px -2px 3px #61112d,0 3px #550f23,0 8px 9px #29051666;text-align:left;padding:13px;font:bold 13px Georgia;letter-spacing:.6px;text-shadow:0 1px 1px #621831;animation:insert 2.1s both;overflow:hidden}
+.bank:after{content:'';display:block;margin-top:11px;width:27px;height:21px;border-radius:5px;background:linear-gradient(90deg,transparent 30%,#91612d 31% 33%,transparent 34% 66%,#91612d 67% 69%,transparent 70%),repeating-linear-gradient(transparent 0 6px,#99632d 6px 7px),linear-gradient(120deg,#c28d4a,#fff4bf 45%,#be8142);box-shadow:0 1px 1px #ffe2aa,inset 0 1px 2px #89541b}
+.bank:before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#fff5 50%,transparent 65%);animation:glint 1.5s both}
+@keyframes glint{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes insert{0%{opacity:0;transform:translateY(25px) rotate(-12deg)}15%{opacity:1}35%{transform:translateY(-15px) rotate(-6deg)}60%{transform:none}100%{transform:translateY(115px)}}.icon{width:128px;stroke:#752b2d;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;fill:none;animation:out .3s 2.64s both}
+.line{stroke-dasharray:1;animation:trace 1.45s ease-in-out both}
+.done{stroke-width:5;animation-duration:.42s;animation-delay:1.45s}
+@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes out{to{opacity:0;transform:translateY(-8px)}}
+.lock{transform-origin:41px 52px;animation:unlock .88s 1.05s ease-in-out both}
+@keyframes unlock{35%{transform:translateY(-13px) scaleX(1)}100%{transform:translateY(-13px) scaleX(-.76)}}
+.safe{width:172px;overflow:visible}
+.safe .lock{animation-timing-function:cubic-bezier(.42,0,.24,1)}
+.safe .done{animation-delay:1.9s}
+
+      .safe{display:block;margin:auto;width:128px;animation:none}
+      .safe .lock{animation-delay:.15s}
+      .safe .done{animation-delay:1s}
+      @media(prefers-reduced-motion:reduce){*,*:after{animation:none!important}.safe .done{stroke-dashoffset:0}}
+     </style>
+<main><header>TIMOFEEVA-ONLINE</header><section aria-live="polite">
+<div class="wait"></div><h1>Проверяем доступ</h1><p>Активация подписки на Справочник O-RADS US может занять несколько секунд.</p><small>Повторно платить не нужно.</small>
+</section></main>
+<template><svg class="icon safe" viewBox="0 0 120 120" stroke="none" style="stroke:none">
+<defs>
+<linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".24" stop-color="#cacbd2"/><stop offset=".5" stop-color="#777884"/><stop offset=".7" stop-color="#eeeef4"/><stop offset="1" stop-color="#797782"/></linearGradient>
+<linearGradient id="wine" x2=".85" y2="1"><stop stop-color="#dd8690"/><stop offset=".25" stop-color="#b24d5c"/><stop offset=".68" stop-color="#8b293b"/><stop offset="1" stop-color="#541323"/></linearGradient>
+<linearGradient id="rim" x2=".15" y2="1"><stop stop-color="#ffd1ca"/><stop offset=".4" stop-color="#aa5960"/><stop offset="1" stop-color="#561224"/></linearGradient>
+<filter id="soft" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="3"/></filter>
+<path id="bar" d="M41 72V42a19 19 0 0 1 38 0v12"/>
+</defs>
+<ellipse cx="62" cy="106" rx="31" ry="3" fill="#571026" opacity=".28" filter="url(#soft)"/>
+<rect x="26" y="51" width="68" height="53" rx="14" fill="#501425"/>
+<rect x="26" y="49" width="68" height="52" rx="14" fill="url(#rim)"/>
+<ellipse cx="79" cy="52" rx="6" ry="2" fill="#411021"/>
+<g class="lock" stroke-linecap="butt"><use href="#bar" stroke="#60606b" stroke-width="9"/><use href="#bar" stroke="url(#metal)" stroke-width="7.5"/><use href="#bar" stroke="white" opacity=".72" stroke-width="1.6" transform="translate(-1 -1)"/></g>
+<rect x="27" y="53" width="66" height="47" rx="12" fill="url(#wine)"/>
+<path d="M31 62 Q33 55 42 55 H80" stroke="#ffdad5" stroke-width="1" opacity=".6"/>
+<g style="animation:hide 1.94s both" fill="#431020" stroke="#e18b8b" stroke-width=".6"><path d="M57 76a6 6 0 1 1 6 0l2 10h-10z"/></g>
+<path class="line done" stroke="white" pathLength="1" d="M47 75l9 9 17-18"/></svg><h1>Оплата прошла успешно</h1>
+<p>Подписка на <strong>Справочник O-RADS US</strong> активна. Доступ привязан к вашему аккаунту.</p>
+<a class="open auto" target="_top" href="https://school.timofeeva-online.ru/learn/MsUmf5w010u7GnQxUhiGHg/theory?app=1">Открыть справочник →</a>
+<small>Откроется автоматически через 2 секунды</small>
+<footer><div></div><a target="_top" href="https://school.timofeeva-online.ru/access">Управление подпиской</a></footer>
+</template>
+<script>
+const originXL='https://school.timofeeva-online.ru',card=document.querySelector('section');
+let done=false;
+function delayed(login){
+  if(done)return;
+  card.innerHTML='<h1>Доступ пока не подтверждён</h1><p>Если платёж прошёл, повторно платить не нужно. Проверьте, что вошли с почтой, указанной при оплате.</p><a class="open" target="_top" href="https://school.timofeeva-online.ru/?oradsPaid=1">Проверить ещё раз</a><footer><a href="mailto:timofeeva-online@mail.ru">Написать в поддержку</a></footer>';
+  if(login){
+    const link=card.querySelector('.open');
+    link.textContent='Войти в школу';
+    link.href=originXL+'/login?returnUrl='+encodeURIComponent('/?oradsPaid=1');
+  }
+}
+const fallback=setTimeout(()=>delayed(false),30000);
+if(parent===window)delayed(false);
+else{
+  addEventListener('message',e=>{
+    if(done||e.origin!==originXL||e.source!==parent)return;
+    const d=e.data;
+    if(d?.type==='oz:login'){clearTimeout(fallback);delayed(true);return}
+    if(d?.type!=='oz:active')return;
+    done=true;clearTimeout(fallback);
+    card.replaceChildren(document.querySelector('template').content.cloneNode(true));
+    if(d.end&&Number.isFinite(Date.parse(d.end)))card.querySelector('footer div').textContent='Доступ до '+new Date(d.end).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+    const timer=setTimeout(()=>parent.postMessage('oz:open',originXL),2000);
+    card.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>clearTimeout(timer)));
+  });
+  parent.postMessage('oz:ready',originXL);
+}
+</script></html>

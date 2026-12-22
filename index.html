@@ -894,14 +894,10 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
       add(content,'strong','Справочник O-RADS US');
       add(content,'p','Автопродление отключено. Следующего списания не будет.');
       if(date(plan.endDate))add(content,'p','Доступ сохранится до '+date(plan.endDate),'notice');
-      action(content,'Готово',()=>panel.close(),'primary');
-      if(window.ozReader?.offerSurvey){
-        add(content,'p','Если хотите, расскажите, почему вы отменили подписку.','hint');
-        action(content,'Рассказать почему',()=>{
-          panel.close();
-          window.ozReader.offerSurvey(session.owner);
-        },'secondary');
-      }
+      action(content,'Готово',()=>{
+        panel.close();
+        window.ozReader?.offerSurvey?.(session.owner);
+      },'primary');
     }
     function confirmPlan(p){
       const stop=p.state==='active';

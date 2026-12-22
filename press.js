@@ -91,6 +91,8 @@
     }
     // The original answer buttons already have the reference pointer animation.
     if (e.pointerId != null && el.matches('#oz .opt')) return;
+    // The rounded surface belongs to details, not its inset summary.
+    if (el.matches('.ozCompact .ozInfo > summary')) el = el.parentElement;
     const previous = running.get(el);
     if (previous) {
       clearTimeout(previous.timer);
@@ -103,7 +105,11 @@
     const search=el.matches('#ozFinder,#homeSearch,#ozSearchDialog button');
     if (!reduced.matches && style.display !== 'inline') frame.scale = '0.98';
     const nativeHighlight = e.pointerId != null && el.matches('#oz .row.ed,#oz .cheat');
-    if (el.matches('#ozMain .dyseg button,#ozMain .dyhi,#ozDySv,#ozDyClr,#ozCyClr')) {
+    if (el.matches('.ozCompact .ozQuick .meb,.ozCompact .ozInfo')) {
+      frame.borderColor = '#752b2d';
+      frame.boxShadow = '0 0 0 1px #752b2d';
+      frame.filter = 'brightness(.97)';
+    } else if (el.matches('#ozMain .dyseg button,#ozMain .dyhi,#ozDySv,#ozDyClr,#ozCyClr')) {
       if (!reduced.matches) frame.scale=el.closest('.dyseg')?'0.94':'0.97';
       frame.filter='brightness(.95)';
     } else if (search) {

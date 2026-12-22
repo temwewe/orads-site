@@ -829,14 +829,6 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
     }
     return {owner,current,list,request};
   }
-  window.ozRenewalState=async function(){
-    if(document.getElementById('ozPlan'))return;
-    const session=planSession();
-    try{
-      const plans=await session.list();
-      if(!document.getElementById('ozPlan'))window.ozReader?.renewal(session.owner,plans);
-    }catch{}
-  };
   window.ozManagePlan=function(){
     if(document.getElementById('ozPlan'))return;
     const session=planSession(),panel=document.createElement('dialog');
@@ -897,6 +889,20 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
       }
       if(!shown.length||shown.some(p=>!eligible(p)||!price(p)))fallback();
     }
+    function cancelled(plan){
+      start('Подписка отменена');
+      add(content,'strong','Справочник O-RADS US');
+      add(content,'p','Автопродление отключено. Следующего списания не будет.');
+      if(date(plan.endDate))add(content,'p','Доступ сохранится до '+date(plan.endDate),'notice');
+      action(content,'Готово',()=>panel.close(),'primary');
+      if(window.ozReader?.offerSurvey){
+        add(content,'p','Если хотите, расскажите, почему вы отменили подписку.','hint');
+        action(content,'Рассказать почему',()=>{
+          panel.close();
+          window.ozReader.offerSurvey(session.owner);
+        },'secondary');
+      }
+    }
     function confirmPlan(p){
       const stop=p.state==='active';
       start(stop?'Отменить подписку?':'Возобновить подписку?');
@@ -914,9 +920,10 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
           yes.textContent=stop?'Отключаем продление…':'Включаем продление…';
           await session.request(planEndpoint,{id:p.id,state:{value:state}});
           const after=await session.list();
-          if(!after.some(x=>x.id===p.id&&x.state===state))throw Error('unconfirmed');
-          display(after,stop?'Подписка отменена. Автопродление отключено.':'Подписка возобновлена.');
-          window.ozReader?.renewal(session.owner,after);
+          const updated=after.find(x=>x.id===p.id&&x.state===state);
+          if(!updated)throw Error('unconfirmed');
+          if(stop)cancelled(updated);
+          else display(after,'Подписка возобновлена.');
         }catch{
           failure('Не удалось подтвердить изменение в школе. Обновите статус перед повторной попыткой.');
         }finally{busy=false;close.disabled=false}
@@ -930,7 +937,6 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
         const plans=await session.list();
         if(!panel.open)return;
         display(plans);
-        window.ozReader?.renewal(session.owner,plans);
       }catch{failure('Не удалось получить данные подписки. Проверьте подключение и вход в школу.')}
     }
     close.onclick=()=>panel.close();

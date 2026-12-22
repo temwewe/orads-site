@@ -69,7 +69,6 @@ window.ozReader = (() => {
     if (!k) return;
     if(tab!==lastTab){
       if(['rec','dyn','cyc'].includes(tab))usage('tool:'+tab);
-      if(tab==='me')window.ozRenewalState?.();
       lastTab=tab;
     }
     if(tab!=='home')return;
@@ -142,18 +141,8 @@ window.ozReader = (() => {
       .replace(/function render\(\)\s*\{/, '$&window.ozReader?.save(path,TAB,N);')
       .replace(/function render0\(\)\s*\{/, '$&queueMicrotask(()=>window.ozReader?.mount(path,TAB,N,steps=>{WAS=null;path=steps;DIR="af";render();top()}));');
   }
-  function renewal(owner,items){
-    if(String(owner)!==app().studentId||!app().isCurrentStudent?.())return;
-    for(const plan of items){
-      if(!plan.id||!['active','paused'].includes(plan.state))continue;
-      const id='orads:renewal:'+owner+':'+plan.id;
-      let before;
-      try{before=localStorage.getItem(id);localStorage.setItem(id,plan.state)}catch{continue}
-      if(before!=='active'||plan.state!=='paused'||document.querySelector('#ozExitSurvey'))continue;
-      if(!plan.endDate||Date.parse(plan.endDate)>Date.now())offerSurvey(owner);
-    }
-  }
   function offerSurvey(owner){
+    if(String(owner)!==app().studentId||!app().isCurrentStudent?.()||document.getElementById('ozExitSurvey'))return;
     const d=document.createElement('dialog');
     d.id='ozExitSurvey';d.setAttribute('aria-labelledby','ozExitTitle');
     d.innerHTML='<form><h2 id="ozExitTitle">Почему вы отключили продление?</h2><p>Ответ по желанию. Он не повлияет на доступ к справочнику.</p><div></div><textarea maxlength="180" rows="3" placeholder="Комментарий без данных пациентов" aria-label="Комментарий без данных пациентов"></textarea><p role="status"></p><button class="oz-b oz-pr" disabled>Отправить</button><button type="button" class="oz-b oz-gh">Пропустить</button></form>';
@@ -175,7 +164,7 @@ window.ozReader = (() => {
     form.querySelector('[type=button]').onclick=()=>d.close();
     d.onclose=()=>d.remove();document.body.append(d);d.showModal();
   }
-  return {install,save,mount,forget,renewal};
+  return {install,save,mount,forget,offerSurvey};
 })();
 /* Reference search is local. Do not retain typed queries or send clinical choices to XL. */
 function ozSearch(nodes, terms, tables) {

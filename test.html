@@ -155,9 +155,9 @@ window.ozMotion=(()=>{
   function panel(lock){
     const host=document.createElement('div');
     host.setAttribute('role','status');
-    host.style.cssText=lock?'position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;pointer-events:none':'position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;background:white;border-radius:16px';
+    host.style.cssText=lock?'position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;pointer-events:none':'position:absolute;inset:0;z-index:2;pointer-events:auto;overflow:hidden;background:white;border-radius:16px';
     host.attachShadow({mode:'open'}).innerHTML='<style>*{box-sizing:border-box}section{display:grid;justify-items:center;align-content:center;color:#752b2d;background:#fff9f7;font:600 16px system-ui;height:240px;border-radius:24px;text-align:center}'+art.css+
-    '.safe{animation:none}.terminal{animation:none}.bank{animation-iteration-count:infinite}.bank:before{animation-duration:2.1s;animation-iteration-count:infinite}'+
+    '.safe{animation:none}.terminal{animation:none}.bank{animation-duration:1.5s;animation-iteration-count:infinite}.bank:before{animation-duration:1.5s;animation-iteration-count:infinite}'+
     (lock?'section{width:232px;box-shadow:0 12px 60px #39101e38;animation:out .32s 2.64s both}':'')+
     '@media(prefers-reduced-motion:reduce){section *{animation:none!important}.terminal,.safe{display:none}section{height:80px}}</style><section>'+
     (lock?art.lock+'Доступ открыт':art.card+'Загружаем форму оплаты…')+'</section>';
@@ -191,15 +191,23 @@ window.ozMotion=(()=>{
     pending.get(f)?.();
     const parent=f.parentElement;
     if(f.closest('.ozpay-f'))start({s:window.OZAPP?.studentId,exp:window.OZAPP?.exp},false);
-    let host;
-    const timer=setTimeout(()=>{
-      if(!f.isConnected)return;
-      if(getComputedStyle(parent).position==='static')parent.style.position='relative';
-      host=panel(false);parent.append(host);
-    },300);
-    const stop=()=>{clearTimeout(timer);clearTimeout(limit);host?.remove();f.removeEventListener('load',stop);pending.delete(f)};
-    const limit=setTimeout(stop,12000);
-    pending.set(f,stop);f.addEventListener('load',stop);
+    if(getComputedStyle(parent).position==='static')parent.style.position='relative';
+    const host=panel(false);
+    parent.append(host);
+    const until=performance.now()+1500;
+    let timer=setTimeout(stop,12000);
+    function ready(){
+      clearTimeout(timer);
+      timer=setTimeout(stop,Math.max(0,until-performance.now()));
+    }
+    function stop(){
+      clearTimeout(timer);
+      host.remove();
+      f.removeEventListener('load',ready);
+      pending.delete(f);
+    }
+    pending.set(f,stop);
+    f.addEventListener('load',ready,{once:true});
   }
   const sel='#gPay iframe,.ozpay-f iframe';
   new MutationObserver(list=>{

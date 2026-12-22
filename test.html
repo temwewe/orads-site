@@ -428,9 +428,9 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
   }
   function pass() { try { return JSON.parse(ls.get(K.a) || 'null'); } catch (e) { return null; } }
 
-  var PAYW = 'https://store.timofeeva-online.ru/sw/PhxeCBk1kEGftvWANzvJwA';
+  var PAYW = 'https://store.timofeeva-online.ru/sw/yutdOuL67UC887nTVmLDFg';
   // «Оформить подписку» на заставке: форма оплаты Prodamus прямо здесь, без перехода на отдельную страницу.
-  var TRYW = 'https://store.timofeeva-online.ru/sw/THjKA_er5UW_50llMh5vmw';
+  var TRYW = 'https://store.timofeeva-online.ru/sw/KtzxBoEF60CC78smkY1iGw';
   var INVW = 'https://store.timofeeva-online.ru/sw/88WXyQKZn02Ptt2_6LRNNg';
   function openPay(w) {
     var q = new URLSearchParams(), em = ls.get('orads_email'), nm = ls.get('orads_name');
@@ -470,7 +470,7 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
     // Адрес задаётся после развёртывания сервера аналитики.
     var ANALYTICS_ENDPOINT = '';
     var p = pass() || {};
-    window.OZAPP = { offline: !!offline, exp: p.exp || null, c: p.c || null, buy: 'https://store.timofeeva-online.ru/orads-pay', payForm: PAYW, trialForm: 'https://store.timofeeva-online.ru/sw/THjKA_er5UW_50llMh5vmw',
+    window.OZAPP = { offline: !!offline, exp: p.exp || null, c: p.c || null, buy: 'https://store.timofeeva-online.ru/orads-pay', payForm: PAYW, trialForm: 'https://store.timofeeva-online.ru/sw/KtzxBoEF60CC78smkY1iGw',
       school: 'https://school.timofeeva-online.ru/', support: 'https://school.timofeeva-online.ru/?go=support', profile: 'https://school.timofeeva-online.ru/?go=profile', logout: function () { logout(); }, name: ls.get('orads_name') || '', email: ls.get('orads_email') || '', supportForm: 'https://store.timofeeva-online.ru/sw/0qV3eAeyn02sITPVUrUm4Q', invite: inviteUrl(ls.get('orads_pc')), standalone: !!standalone, chat: (function () { try { return JSON.parse(ls.get('orads_chat') || 'null'); } catch (e) { return null; } })(), cache: (function () { try { return JSON.parse(ls.get('orads_cache') || 'null'); } catch (e) { return null; } })(), install: function () { install(); } };
     if (ANALYTICS_ENDPOINT) window.OZAPP.analytics = { endpoint: ANALYTICS_ENDPOINT, getToken: function () { return ls.get('orads_at') || (pass() || {}).t || ''; } };
   }

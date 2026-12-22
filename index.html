@@ -134,6 +134,41 @@ html.tgib body{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-sc
 #oz #ozResume p{font-size:15px;margin:8px 0 15px}
 #oz #ozResume button{background:transparent;cursor:pointer;line-height:1.2;font-family:inherit;font-weight:600;font-size:14px;border:0;color:#752b2d;padding:12px 8px;min-height:44px;border-radius:13px;flex:1}
 #oz #ozResume button:first-child{background:#752b2d;color:white}
+#oz #ozFinder,#ozSearchDialog button{font:inherit;cursor:pointer;background:none;border:0;color:inherit;padding:0;display:grid;place-items:center}
+#oz #ozFinder{color:#fff;width:42px;height:42px;flex-shrink:0;margin-right:-8px}
+#ozSearchDialog{margin:auto;padding:0;border:0;width:min(100%,620px);max-width:100%;height:min(100dvh,840px);max-height:100dvh;background:#f6f5f6;color:#242124;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overscroll-behavior:contain}
+#ozSearchDialog::backdrop{background:#22161966;backdrop-filter:blur(5px)}
+#ozSearchDialog header{display:flex;align-items:center;gap:8px;position:sticky;top:0;padding:calc(7px + env(safe-area-inset-top)) 12px 7px;background:#752b2d;color:white;z-index:2;font-size:18px}
+#ozSearchDialog header button,#ozSearchDialog .osField button{width:40px;height:40px}
+#ozSearchDialog main{padding:18px 16px calc(32px + env(safe-area-inset-bottom))}
+#ozSearchDialog .osField{display:flex;align-items:center;gap:10px;padding:2px 4px 2px 14px;background:white;border-radius:15px;color:#752b2d;border:1px solid #d5c6c7}
+#ozSearchDialog .osField:focus-within{border-color:#873b3e;box-shadow:0 0 0 3px #752b2d0e}
+#ozSearchDialog .osField input{min-width:0;flex:1;border:0;background:transparent;color:#242124;outline:0;font:inherit;height:44px;padding:0}
+#ozSearchDialog .osField button{font-size:23px;color:#81777a}
+#ozSearchDialog [hidden],#ozSearchDialog.detail .osField{display:none}
+#ozSearchDialog h3{margin:24px 2px 9px;font-size:17px;letter-spacing:-.3px}
+#ozSearchDialog .osRows{padding:0 14px;background:white;border-radius:18px;box-shadow:0 1px 3px #42202308}
+#ozSearchDialog .osRow{width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:15px 0}
+#ozSearchDialog .osRow+.osRow{border-top:1px solid #eee9e9}
+#ozSearchDialog .osRow i{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:#f6eded;color:#752b2d}
+#ozSearchDialog .osRow>svg{flex:none;color:#a89ea0;width:17px}
+#ozSearchDialog .osRow span{flex:1;min-width:0}
+#ozSearchDialog .osRow b{display:block;font-size:15px;line-height:1.35;font-weight:600}
+#ozSearchDialog .osRow small{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:14px;color:#6b6568;margin-top:4px}
+#ozSearchDialog h2{font-size:22px;line-height:1.25;margin:14px 0}
+#ozSearchDialog p{white-space:pre-line}
+#ozSearchDialog img{width:100%;height:auto;border-radius:14px;margin-top:12px}
+#ozSearchDialog .osRetry{padding:14px;color:#752b2d;text-decoration:underline}
+#ozExitSurvey{box-sizing:border-box;width:min(430px,94vw);max-height:92dvh;border:0;border-radius:22px;padding:22px;color:#2e2525}
+#ozExitSurvey::backdrop{background:#25151777;backdrop-filter:blur(4px)}
+#ozExitSurvey h2{margin:0;font-size:21px;line-height:1.24}
+#ozExitSurvey p{font-size:14px;color:#65595b}
+#ozExitSurvey label{display:flex;align-items:center;gap:12px;padding:10px 0;cursor:pointer}
+#ozExitSurvey input{width:20px;height:20px;accent-color:#752b2d;margin:0}
+#ozExitSurvey textarea{font:inherit;font-size:16px;box-sizing:border-box;width:100%;margin-top:12px;border:1px solid #d5c6c7;border-radius:12px;padding:12px}
+#ozExitSurvey button:disabled{opacity:.45}
+@media(min-width:640px){#ozSearchDialog{border-radius:24px;max-height:92dvh}}
+@media(max-width:639px){#ozSearchDialog{height:100dvh}}
 </style>
 <script src="reader.js"></script>
 <script>
@@ -729,6 +764,45 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
     opt.cache = 'no-store'; if (ctl) opt.signal = ctl.signal;
     return fetch(url, opt).then(function (r) { clearTimeout(tm); return r; }, function (e) { clearTimeout(tm); throw e; });
   }
+  // Only ask about cancellation on a confirmed change for this student's O-RADS plan.
+  window.ozRenewalState = async function(){
+    const user=window.OZAPP, p=pass();
+    if(!p?.s || !user?.isCurrentStudent?.() || !navigator.onLine)return;
+    const token=ls.get('orads_at')||p.t;
+    if(!token)return;
+    try {
+      const fields='{id,state,endDate,product{id}}';
+      const response=await sfetch(SCHOOL+'student/subscription?take=100&fields='+encodeURIComponent(fields),
+        {headers:{Accept:'application/json',Authorization:'Bearer '+token}},7000);
+      if(!response.ok||!user.isCurrentStudent())return;
+      const data=await response.json();
+      if(!data.success||!Array.isArray(data.body?.items))return;
+      const items=data.body.items.filter(x=>['_5CaLNE0tUq6l62t2FXv0Q','X-n6AByLXUeGhUfOyUEu6Q'].includes(x.product?.id));
+      window.ozReader?.renewal(p.s,items);
+    }catch{}
+  };
+  window.ozPartnerStats = async function(){
+    const user=window.OZAPP, p=pass();
+    const token=ls.get('orads_at')||p?.t;
+    if(!p?.s||!token||!user?.isCurrentStudent?.()||!navigator.onLine)return;
+    const fields='{id,student{id},order{id,fullyPaid,paidDate,status,paidAmount,contents{productId}}}';
+    const buyers=new Set(),seen=new Set();
+    for(let skip=0;skip<1000;skip+=100){
+      const r=await sfetch(SCHOOL+'partnership/transaction?take=100&skip='+skip+'&fields='+encodeURIComponent(fields),
+        {headers:{Accept:'application/json',Authorization:'Bearer '+token}},7000);
+      if(!r.ok||!user.isCurrentStudent())return;
+      const data=await r.json();
+      if(!data.success||!Array.isArray(data.body?.items))return;
+      for(const row of data.body.items){
+        if(!row.id||seen.has(row.id))return;
+        seen.add(row.id);
+        const o=row.order;
+        if(!o?.fullyPaid||!o.paidDate||!(Number(o.paidAmount)>0)||['refund','canceled'].includes(o.status))continue;
+        if(row.student?.id && row.student.id!==p.s && o.contents?.some(x=>['_5CaLNE0tUq6l62t2FXv0Q','X-n6AByLXUeGhUfOyUEu6Q'].includes(x.productId)))buyers.add(row.student.id);
+      }
+      if(data.body.items.length<100)return buyers.size;
+    }
+  };
   // Ключ школы живёт час. Когда истёк — берём новый по ключу продления (rt) без перехода в школу.
   function refreshToken(p) {
     if (!p.rt) return Promise.resolve(false);
@@ -1226,6 +1300,7 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
   }
   paymentHelp(document.getElementById('gPay'));
   function manage() {
+    window.ozRenewalState?.();
     const panel = document.createElement('dialog');
     panel.setAttribute('aria-label','Управление подпиской O-RADS US');
     panel.style.cssText = 'width:min(960px,96vw);height:92dvh;max-width:96vw;max-height:96dvh;padding:0;border:0;border-radius:16px;color:#332629;background:white;font:15px/1.4 system-ui;margin:auto';
@@ -1242,12 +1317,22 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
     panel.querySelector('iframe').style.minHeight = '240px';
     panel.firstElementChild.style.overflowY = 'auto';
     paymentHelp(panel.firstElementChild);
-    panel.onclose = () => panel.remove();
+    panel.onclose = () => { panel.remove(); window.ozRenewalState?.(); };
     document.body.append(panel);
     panel.showModal();
     panel.querySelector('iframe').src = url;
   }
   function attach() {
+    const invite=document.querySelector('#ozMain .meinv');
+    if(invite&&!invite.dataset.ozStats&&window.ozPartnerStats){
+      invite.dataset.ozStats='loading';
+      window.ozPartnerStats().then(n=>{
+        if(!invite.isConnected||!n)return;
+        const count=document.createElement('p');
+        count.textContent='Оплатили O-RADS по приглашению: '+n;
+        invite.append(count);
+      }).catch(()=>{});
+    }
     const form = document.querySelector('#ozSb .ozpay-f, #ozSb iframe[title="Оплата подписки"]');
     if (form) paymentHelp(form.closest('.ozpay') || form.parentElement);
     const pay = document.getElementById('ozPay');
@@ -1467,6 +1552,7 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
       return r.ok && (await r.json()).success===true;
     }catch(e){return false;}
   }
+  window.ozUsage=(event,extra)=>send(event,extra);
   function once(event){
     var id=owner();if(!id)return;
     var k="orads:xl:sent:"+encodeURIComponent(id)+":"+day()+":"+event;

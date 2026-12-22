@@ -1,3 +1,4 @@
+import {activity,commerce} from "./insights.mjs";
 import {readFileSync} from "node:fs";
 import {pathToFileURL} from "node:url";
 const form=JSON.parse(readFileSync(new URL("./xl-config.json",import.meta.url),"utf8"));
@@ -56,6 +57,7 @@ async function main(){
     if(skip===99900)throw Error("XL report limit exceeded");
   }
   const result=analyze(items,now,process.argv.includes("--private"));
+  if(process.argv.includes("--private")){result.activity=activity(items,form.fields);result.commerce=await commerce(api,now)}
   if(flag){
     let marked=0,tagId=TAG;
     if(result.flagged.length){

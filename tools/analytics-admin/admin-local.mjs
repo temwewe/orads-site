@@ -25,7 +25,7 @@ createServer(async(req,res)=>{
    const d=await data(),days=Object.entries(d.days).sort(([a],[b])=>b.localeCompare(a)).map(([day,v])=>({day,...v}));
    const access=null;
    const today=new Date(Date.now()+10800000).toISOString().slice(0,10);
-   return res.writeHead(200,{"Content-Type":"application/json"}).end(JSON.stringify({users:d.users,access,online:d.online,ratings:d.ratings,sentiments:d.sentiments,days,today:days.find(x=>x.day===today)||{home:0,results:0},flagged:d.flagged,history:d.history.map(({account,email})=>({account,email})),source:d.source,capturedAt:d.capturedAt}));
+   return res.writeHead(200,{"Content-Type":"application/json"}).end(JSON.stringify({activity:d.activity,commerce:d.commerce,users:d.users,access,online:d.online,ratings:d.ratings,sentiments:d.sentiments,days,today:days.find(x=>x.day===today)||{home:0,results:0},flagged:d.flagged,history:d.history.map(({account,email})=>({account,email})),source:d.source,capturedAt:d.capturedAt}));
   }
   if(u.pathname==="/history"){
    const d=await data(),h=d.history.find(x=>x.account===u.searchParams.get("id"));

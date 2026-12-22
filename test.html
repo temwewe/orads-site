@@ -1,39 +1,1162 @@
 <!doctype html>
-<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Проверка входа O-RADS</title>
-<style>body{font:17px system-ui;background:#f6eeee;color:#57252a;margin:0;padding:24px}main{max-width:560px;margin:8vh auto;background:white;border-radius:20px;padding:24px}button,a{font:inherit}button,.link{display:inline-block;background:#752b2d;color:white;border:0;border-radius:12px;padding:12px 18px;text-decoration:none;cursor:pointer;margin:6px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
-<main><h1>Проверка входа O-RADS</h1><p>Войдите через школу, затем вернитесь в эту вкладку.</p><a class="link" target="_blank" rel="noopener" href="https://school.timofeeva-online.ru/learn/MsUmf5w010u7GnQxUhiGHg/theory?app=1">Войти через школу</a><p><button id="check">Проверить вход и тег</button></p><pre id="result" role="status">Проверка ещё не выполнена.</pre></main>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Справочник O-RADS US · Тимофеева онлайн</title>
+<meta name="theme-color" content="#752b2d">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="O-RADS">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--brand:#752b2d;--ink:#1d1d1f;--mu:#86868b}
+*{box-sizing:border-box}
+html,body{margin:0;background:#f5f5f7;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#gate{min-height:100vh;display:flex;flex-direction:column}
+.oz-hd{background:var(--brand);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 20px 14px;font-weight:600;letter-spacing:.02em}
+.oz-box{max-width:460px;margin:48px auto;padding:32px 26px;background:#fff;border-radius:22px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.oz-ic{width:72px;height:72px;border-radius:18px;margin:0 auto 16px;display:block}
+.oz-t{font-size:1.4rem;font-weight:700;margin:0 0 6px}
+.oz-p{color:#555;margin:0 0 22px}
+#gMsg .start-line{display:block;text-wrap:balance;line-height:1.5}
+#gMsg .start-line + .start-line{margin-top:12px}
+#gate .oz-t{text-wrap:balance}
+.oz-b{display:block;width:100%;padding:14px;border-radius:14px;border:0;font-family:inherit;font-weight:600;font-size:1rem;line-height:1.2;text-decoration:none;cursor:pointer;margin-top:10px}
+.oz-pr{background:var(--brand);color:#fff}.oz-gh{background:#f1eaea;color:var(--brand)}
+.oz-sm{font-size:.82rem;color:var(--mu);margin-top:18px}
+#app[hidden],#gate[hidden],.oz-x[hidden]{display:none}
+.oz-ft{max-width:900px;margin:0 auto;padding:14px 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;color:var(--mu);font-size:.82rem}
+.oz-ft button{border:0;background:none;color:var(--brand);font-family:inherit;font-weight:600;font-size:.82rem;cursor:pointer;padding:2px}
+.oz-off{position:sticky;top:0;z-index:70;background:#fff4d6;color:#6b5100;text-align:center;font-size:.82rem;padding:6px 10px}
+.oz-sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:90}
+.oz-sheet>div{background:#fff;border-radius:22px 22px 0 0;max-width:520px;width:100%;padding:24px 22px calc(24px + env(safe-area-inset-bottom))}
+.oz-ld{position:fixed;inset:0;z-index:100;background:#F5F5F7;overflow:hidden;transition:opacity .45s ease,filter .45s ease,transform .45s ease}
+.oz-ld.gone{opacity:0;filter:blur(10px);transform:scale(1.03);pointer-events:none}
+.oz-ld .sk-hd{height:calc(64px + env(safe-area-inset-top));background:var(--brand);border-radius:0 0 22px 22px;display:flex;align-items:flex-end;padding:0 22px 18px}
+.oz-ld .sk-hd i{display:block;width:150px;height:14px;border-radius:7px;background:rgba(255,255,255,.28)}
+.oz-ld .sk-in{max-width:760px;margin:0 auto;padding:22px 18px}
+.oz-ld .sk{display:block;border-radius:12px;background:linear-gradient(100deg,#ECE7E7 30%,#F8F5F5 50%,#ECE7E7 70%);background-size:300% 100%;animation:ozSk 1.5s ease-in-out infinite}
+.oz-ld .sk.ye{background-image:linear-gradient(100deg,#F6EED8 30%,#FCF8EC 50%,#F6EED8 70%)}
+.oz-ld .sk.ds{background:none;border:2px dashed #E7DADB;animation:none}
+.oz-ld .sk-g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.oz-ld .sk-g .sk{height:118px;border-radius:20px}
+.oz-ld .sk-g .sk:first-child{background-image:linear-gradient(100deg,#EEDDE0 30%,#F9EFF1 50%,#EEDDE0 70%)}
+@keyframes ozSk{from{background-position:100% 0}to{background-position:0 0}}
+.oz-st{position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 18px 8px 8px;border-radius:999px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:0 8px 30px rgba(74,20,22,.16);white-space:nowrap;animation:ozPill .4s cubic-bezier(.2,.8,.2,1)}
+.oz-er{position:relative;width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center}
+.oz-er img{position:relative;width:32px;height:32px;border-radius:9px;animation:ozBreath 2.4s ease-in-out infinite}
+.oz-er i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--brand);opacity:0;animation:ozRing 2.4s cubic-bezier(.2,.6,.3,1) infinite}
+.oz-er i:nth-child(2){animation-delay:.8s}.oz-er i:nth-child(3){animation-delay:1.6s}
+.oz-st b{font-weight:600;font-size:.95rem;color:var(--ink);transition:opacity .2s}
+.oz-st small{display:block;font-size:.75rem;color:var(--mu);font-weight:500}
+.oz-st small:empty{display:none}
+.oz-st .br{display:none;align-items:center;gap:8px;margin-top:6px}.oz-ld.pg .oz-st .br{display:flex}
+.oz-st .bar{display:block;width:170px;height:4px;border-radius:2px;background:#EADCDD;overflow:hidden}
+.oz-st .bar i{display:block;height:100%;width:0;background:var(--brand);border-radius:2px}
+.oz-st .pc{font-variant-numeric:tabular-nums;color:var(--brand);font-weight:700;font-size:.8rem;min-width:3.3ch;text-align:right}
+@keyframes ozRing{0%{transform:scale(.6);opacity:.8;border-color:#752b2d}100%{transform:scale(1.7);opacity:0;border-color:#F4B6C2}}
+@keyframes ozBreath{50%{transform:scale(1.06)}}
+@keyframes ozPill{from{opacity:0;transform:translate(-50%,10px)}}
+.oz-chk{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;z-index:65;transform:translate(-50%,-8px);opacity:0;display:flex;align-items:center;gap:8px;height:32px;padding:0 14px 0 6px;border-radius:16px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 2px 12px rgba(74,20,22,.14);font-size:.8rem;font-weight:600;color:var(--brand);transition:opacity .25s ease,transform .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.oz-chk.on{opacity:1;transform:translate(-50%,0)}
+.oz-chk .oz-er{width:22px;height:22px;flex-basis:22px}.oz-chk .oz-er img{width:18px;height:18px;border-radius:5px}
+@media (prefers-reduced-motion:reduce){.oz-ld .sk,.oz-er i,.oz-er img{animation:none}}
+.oz-zoom{position:fixed;inset:0;z-index:200;background:#000;touch-action:none;overflow:hidden;opacity:0;transition:opacity .2s}
+.oz-zoom.on{opacity:1}
+.oz-zoom img{position:absolute;left:50%;top:50%;max-width:100vw;max-height:100vh;transform-origin:center;will-change:transform;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+.oz-zoom button{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:22px;line-height:40px;cursor:pointer}
+#ozSb img{cursor:zoom-in}
+.oz-ib{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:6px;background:var(--brand);border-radius:999px;padding:5px 5px 5px 4px;box-shadow:0 8px 28px rgba(117,43,45,.38);max-width:calc(100vw - 24px)}
+.oz-ib-go{border:0;font-size:1.05rem;background:none;color:#fff;font-family:inherit;font-weight:600;font-size:1rem;line-height:1.2;padding:10px 6px 10px 14px;cursor:pointer;white-space:nowrap}
+.oz-ib-go span{margin-right:4px}
+.oz-ib-x{border:0;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:14px;cursor:pointer}
+.oz-sl{display:block;font-size:.85rem;color:var(--mu);margin:4px 0 6px}
+.oz-sl select{display:block;width:100%;margin-top:6px;padding:12px;border-radius:12px;border:1px solid #ddd;background:#fff;font-family:inherit;font-weight:600;font-size:1rem;color:var(--ink)}
+.oz-steps{padding-left:22px;margin:12px 0 6px}.oz-steps li{margin:8px 0;line-height:1.45}
+.oz-sheet>div{max-height:88vh;overflow-y:auto}
+body.oz-appmode .oz-ft,body.oz-appmode .oz-ib{display:none}
+body.oz-appmode{padding-bottom:0 !important}
+.oz-sheet ol{padding-left:20px;margin:10px 0 0}.oz-sheet li{margin:6px 0}
+/* Встроенный браузер Telegram (есть window.TelegramWebviewProxy, класс html.tgib): Telegram кладёт страницу под свои полупрозрачные
+   панели, и при прокрутке документа текст просвечивал над шапкой. В этом режиме прокручивается body, а не документ:
+   под панелями Telegram остаётся только фон, шапка и вкладки стоят как обычно. */
+/* Приложение на экране «Домой» (iOS 26+): система рисует под часами и батареей мягкую подложку цвета фона страницы (html).
+   Фон страницы светлый, поэтому над бордовой шапкой была белёсая полоса. Красим фон html в цвет шапки, а светлый фон держит body. */
+/* Обновление страницы (тянем вниз): под страницей виден фон html — делаем его цветом шапки, а не чёрным/серым. */
+html{background:#762b2b}html body{min-height:100vh;min-height:100dvh}#app,#gate{background:#f5f5f7}
+@media (display-mode: standalone){html,html body{background:#762b2b;overscroll-behavior-y:none}html body{min-height:100vh;min-height:100dvh}#app,#gate{background:#f5f5f7;min-height:100vh;min-height:100dvh}}
+html.tgib{height:100%;overflow:hidden;background:#762b2b}
+html.tgib body{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;background:#f5f5f7}
+.oz-tc{position:fixed;inset:0;z-index:2147483100;background:rgba(29,13,14,.55);display:flex;align-items:flex-end;justify-content:center;padding:0;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:ozTcF .25s ease}
+.oz-tc .w{width:100%;max-width:520px;max-height:100%;overflow:auto;background:#fff;border-radius:24px 24px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:ozTcU .35s cubic-bezier(.2,.9,.25,1)}
+@media(min-width:560px){.oz-tc{align-items:center;padding:20px}.oz-tc .w{border-radius:24px}}
+.oz-tc img{width:56px;height:56px;border-radius:14px;display:block;margin:0 0 14px}
+.oz-tc h2{margin:0 0 14px;font-size:1.3rem;line-height:1.25}
+.oz-tc .dc{background:#f6eeee;border-radius:16px;padding:16px 16px 14px;color:#3a2a2b;font-size:.93rem;line-height:1.5}
+.oz-tc .dc b{display:flex;align-items:center;gap:8px;color:var(--brand);margin-bottom:6px;font-size:1rem}
+.oz-tc .dc p{margin:0}
+.oz-tc label{display:flex;gap:12px;align-items:flex-start;margin:18px 0 4px;cursor:pointer;font-size:.95rem;line-height:1.4}
+.oz-tc input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--brand)}
+.oz-tc a{color:var(--brand);font-weight:600}
+.oz-tc .oz-b[disabled]{opacity:.4;cursor:default}
+@keyframes ozTcF{from{opacity:0}}@keyframes ozTcU{from{transform:translateY(40px);opacity:0}}
+</style>
+</head>
+<body>
+<div id="gate" hidden>
+  <div class="oz-hd">TIMOFEEVA-ONLINE</div>
+  <div class="oz-box">
+    <img class="oz-ic" src="icon-192.png" alt="">
+    <p class="oz-t">Справочник O-RADS US</p>
+    <p class="oz-p" id="gMsg">Открываем справочник…</p>
+    <a class="oz-b oz-pr oz-x" id="gLogin" hidden href="https://school.timofeeva-online.ru/learn/MsUmf5w010u7GnQxUhiGHg/theory?app=1">Войти</a>
+    <a class="oz-b oz-gh oz-x" id="gRegister" hidden href="https://school.timofeeva-online.ru/register?go=orads">Зарегистрироваться</a>
+    <a class="oz-b oz-gh oz-x" id="gBuy" hidden href="https://store.timofeeva-online.ru/orads-pay">Оформить подписку</a>
+    <button class="oz-b oz-x" id="gTry" hidden style="background:#fff;color:var(--brand);border:1.5px solid var(--brand)">Попробовать 5 дней за 49 ₽</button>
+    <div id="gPay" hidden style="margin:14px -10px 0;text-align:left"><iframe title="Оплата подписки" style="display:block;width:100%;height:560px;border:0;background:#fff;border-radius:16px"></iframe><p class="oz-sm" style="text-align:center">Укажите ту же почту, что в школе:<br>доступ продлится на неё.</p></div>
+    <button class="oz-b oz-gh oz-x" id="gRetry" hidden>Попробовать ещё раз</button>
+  </div>
+</div>
+<div id="app" hidden>
+  <div class="oz-off" id="offBar" hidden>Нет сети: открыта сохранённая копия справочника</div>
+  <div id="appBody"></div>
+  <div class="oz-ft"><span id="who"></span><button id="bInstall" hidden>📲 Установить на телефон</button><button id="bOut">Выйти</button></div>
+</div>
 <script>
-async function check(){
-  const out=document.getElementById('result');
-  try{
-    const pass=JSON.parse(localStorage.getItem('orads_a')||'null');
-    let token=localStorage.getItem('orads_at')||pass?.t;
-    if(!token){out.textContent='Ключ входа отсутствует. Войдите через школу и вернитесь на эту страницу.';return;}
-    out.textContent='Проверяем XL…';
-    const url='https://school.timofeeva-online.ru/api/v1/';
-    const read=()=>fetch(url+'authorization/me?fields='+encodeURIComponent('{id,leadAttributeValues{attributeId}}'),{headers:{Accept:'application/json',Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(10000)});
-    let r=await read();
-    if(r.status===401 && pass?.rt){
-      const refresh=await fetch(url+'authorization/refresh',{method:'PUT',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify({token:pass.rt}),signal:AbortSignal.timeout(10000)});
-      const j=await refresh.json();
-      if(refresh.ok&&j.success&&j.body?.accessToken){
-        token=j.body.accessToken;localStorage.setItem('orads_at',token);
-        if(j.body.refreshToken){pass.rt=j.body.refreshToken;localStorage.setItem('orads_a',JSON.stringify(pass));}
-        r=await read();
-      }
+/* Test-only UI fixes 01 and 13. No access, billing or shared payload changes. */
+(() => {
+  window.oradsTestFixHtml = function(html) {
+    const fn = /function dynNum\(v\)\s*\{[^}]*\}/;
+    if (!fn.test(html)) throw new Error('Test UI: unsupported numeric function');
+    return html.replace(fn, "  function dynNum(v) {\n    v = String(v == null ? \"\" : v)\n      .replace(\",\", \".\")\n      .trim();\n    if (!v) return null;\n    if (!/^(?:\\d+(?:\\.\\d+)?|\\.\\d+)$/.test(v)) return null;\n    const n = Number(v);\n    return isFinite(n) && n > 0 ? n : null;\n  }")
+      .replace(/i\.value\s*=\s*i\.value\.replace\(\s*\/\[\^0-9\.,\]\/g,\s*["']["']\s*\);?/g, '');
+  };
+  // Applies only to full-size reference images. Video players are unchanged.
+function bindImageStates(root) {
+  const cleanups = [];
+  root.querySelectorAll("img").forEach((img) => {
+    const doc = img.ownerDocument;
+    const box = doc.createElement("div");
+    box.className = "oz-image-state";
+    img.before(box);
+    box.append(img);
+    const status = doc.createElement("div");
+    status.className = "oz-image-status";
+    status.setAttribute("role", "status");
+    const text = doc.createElement("p");
+    const retry = doc.createElement("button");
+    retry.type = "button";
+    retry.className = "oz-image-retry";
+    retry.textContent = "Повторить загрузку";
+    status.append(text, retry);
+    box.append(status);
+    let timer, disposed = false;
+    const clear = () => clearTimeout(timer);
+    function loaded() {
+      if (disposed) return;
+      clear();
+      img.hidden = false;
+      status.hidden = true;
+      box.removeAttribute("aria-busy");
     }
-    const j=await r.json();
-    if(!r.ok||!j.success||!Array.isArray(j.body?.leadAttributeValues)){
-      const results=[];
-      for(const field of ['attributes','leadAttributeValues','studentTagLinks']){
-        const res=await fetch(url+'authorization/me?fields='+encodeURIComponent('{id,'+field+'}'),{headers:{Accept:'application/json',Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(10000)});
-        const data=await res.json();
-        results.push(field+': HTTP '+res.status+', '+(data.success?'ответ получен':'ошибка XL')+', '+(Array.isArray(data.body?.[field])?'список доступен':'списка нет'));
-      }
-      out.textContent=results.join('\n');return;
+    function failed() {
+      if (disposed) return;
+      clear();
+      img.hidden = true;
+      status.hidden = false;
+      retry.hidden = false;
+      text.textContent = "Изображение не загрузилось. Проверьте соединение и повторите.";
+      box.removeAttribute("aria-busy");
     }
-    out.textContent='XL вернул пользовательские атрибуты. Количество: '+j.body.leadAttributeValues.length+'.';
-  }catch{out.textContent='Не удалось связаться с XL. Повторите проверку.';}
+    function loading() {
+      clear();
+      img.hidden = true;
+      status.hidden = false;
+      retry.hidden = true;
+      text.textContent = "Загружаем изображение…";
+      box.setAttribute("aria-busy", "true");
+      timer = setTimeout(failed, 20000);
+    }
+    img.addEventListener("load", loaded);
+    img.addEventListener("error", failed);
+    retry.onclick = () => {
+      loading();
+      // Reassign the original URL; preserve signed parameters and captions.
+      const src = img.getAttribute("src");
+      img.removeAttribute("src");
+      img.setAttribute("src", src);
+    };
+    loading();
+    img.loading = "eager";
+    if (img.complete) img.naturalWidth > 0 ? loaded() : failed();
+    cleanups.push(() => {
+      disposed = true;
+      clear();
+      img.removeEventListener("load", loaded);
+      img.removeEventListener("error", failed);
+      retry.onclick = null;
+    });
+  });
+  return () => cleanups.forEach((cleanup) => cleanup());
 }
-document.getElementById('check').onclick=check;window.addEventListener('focus',check);check();
-</script></html>
+
+  const style=document.createElement('style'); style.textContent=".dyf input[aria-invalid=\"true\"] { border: 2px solid #a12734; }\n.dyerror { display: block; color: #a12734; font-size: 13px; line-height: 1.4; margin-top: 6px; }\n.dyerror[hidden], .oz-image-state [hidden] { display: none !important; }\n.oz-image-state { width: 100%; }\n.oz-image-status { padding: 24px 16px; background: #f5f3f5; color: #514950; text-align: center; border: 1px solid #d5cbd0; border-radius: 12px; }\n.oz-image-status p { margin: 0 0 12px; font-size: 15px; line-height: 1.5; }\n.oz-image-retry { min-height: 44px; padding: 10px 16px; border: 1px solid #752b2d; border-radius: 10px; background: #fff; color: #752b2d; font: inherit; cursor: pointer; }\n"; document.head.append(style);
+  const seen=new WeakSet(), active=new Map();
+  function validate() {
+    const fields=[...document.querySelectorAll('#ozMain .dyf input')];
+    let bad=false;
+    fields.forEach(i=>{
+      const v=i.value.trim().replace(',','.');
+      const invalid=v!=='' && (!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(v) || !Number.isFinite(Number(v)) || Number(v)<=0);
+      bad ||= invalid;
+      if(i.getAttribute('aria-invalid')!==String(invalid)) i.setAttribute('aria-invalid',String(invalid));
+      let error=i.parentElement.querySelector('.dyerror');
+      if(!error){error=document.createElement('span');error.className='dyerror';error.id='ozError-'+i.dataset.k;i.setAttribute('aria-describedby',error.id);i.after(error);}
+      error.hidden=!invalid;
+      const msg=invalid?'Введите число больше нуля, например 12,5':'';
+      if(error.textContent!==msg)error.textContent=msg;
+    });
+    if(bad){
+      const result=document.getElementById('ozDyR');
+      const msg='Исправьте выделенные размеры, чтобы продолжить расчёт.';
+      if(result && result.textContent!==msg) result.innerHTML='<div class="dye">'+msg+'</div>';
+    }
+  }
+  function scan() {
+    validate();
+    for(const [img,cleanup] of active) if(!img.isConnected){cleanup();active.delete(img);}
+    const body=document.getElementById('ozSb'); if(!body)return;
+    body.querySelectorAll('img').forEach(img=>{
+      if(seen.has(img) || img.closest('.oz-image-state'))return;
+      seen.add(img);
+      // Bind this image only; preserve captions, galleries and video players.
+      active.set(img,bindImageStates({querySelectorAll:()=>[img]}));
+    });
+  }
+  document.addEventListener('input',e=>{if(e.target.matches('#ozMain .dyf input'))validate();});
+  new MutationObserver(scan).observe(document.getElementById('appBody'),{childList:true,subtree:true});
+  scan();
+})();
+</script>
+<script>
+/* Встроенный браузер Telegram: прокрутка внутри body (см. html.tgib в стилях). Справочник зовёт scrollTo/scrollY окна
+   и слушает scroll окна, поэтому они переведены на body. */
+(function () {
+  if (!window.TelegramWebviewProxy) return;
+  var d = document, H = d.documentElement; H.classList.add('tgib');
+  function B() { return d.body; }
+  function y() { return B() ? B().scrollTop : 0; }
+  function to(a, b) { var o = (a && typeof a === 'object') ? a : { left: a, top: b }; if (B()) B().scrollTo({ top: +o.top || 0, left: 0, behavior: o.behavior === 'smooth' ? 'smooth' : 'auto' }); }
+  try {
+    Object.defineProperty(window, 'scrollY', { configurable: true, get: y });
+    Object.defineProperty(window, 'pageYOffset', { configurable: true, get: y });
+  } catch (e) {}
+  window.scrollTo = window.scroll = to;
+  window.scrollBy = function (a, b) { var o = (a && typeof a === 'object') ? a : { top: b }; to({ top: y() + (+o.top || 0), behavior: o.behavior }); };
+  function hook() { B().addEventListener('scroll', function () { window.dispatchEvent(new Event('scroll')); }, { passive: true }); }
+  if (d.body) hook(); else d.addEventListener('DOMContentLoaded', hook);
+})();
+</script>
+<script>
+window.onerror = function (m, src, line) { var g = document.getElementById('gMsg'); if (g) { g.textContent = 'Ошибка: ' + m + ' (' + line + ')'; document.getElementById('gate').hidden = false; } };
+</script>
+<script>
+/* Замер скорости: orads.timofeeva-online.ru/#diag — показывает, сколько занял каждый шаг загрузки. Ничего не отправляет. */
+(function () {
+  try {
+    var ss = sessionStorage, on = location.hash.indexOf('diag') >= 0 || ss.getItem('oz_diag');
+    if (!on) return;
+    var now = Date.now();
+    if (!ss.getItem('oz_diag')) { ss.setItem('oz_diag', '1'); ss.setItem('oz_diag_t0', String(now - Math.round(performance.now()))); }
+    var t0 = +ss.getItem('oz_diag_t0'), visits = (+ss.getItem('oz_diag_n') || 0) + 1; ss.setItem('oz_diag_n', String(visits));
+    function ms(v) { return v >= 1000 ? (v / 1000).toFixed(1) + ' с' : Math.round(v) + ' мс'; }
+    function show(why) {
+      if (document.getElementById('ozDiag')) return;
+      var n = performance.getEntriesByType('navigation')[0] || {}, rows = [];
+      rows.push(['Заход на сайт №' + visits + ' в этой вкладке', '']);
+      rows.push(['Всего с первого открытия', ms(Date.now() - t0)]);
+      rows.push(['Эта страница: всего', ms(performance.now())]);
+      if (n.domainLookupEnd) rows.push(['Поиск адреса (DNS)', ms(n.domainLookupEnd - n.domainLookupStart)]);
+      if (n.connectEnd) rows.push(['Соединение', ms(n.connectEnd - n.connectStart)]);
+      if (n.responseStart) rows.push(['Ответ сервера', ms(n.responseStart - n.requestStart)]);
+      if (n.responseEnd) rows.push(['Загрузка страницы', ms(n.responseEnd - n.responseStart)]);
+      rows.push(['Офлайн-режим подключён', navigator.serviceWorker && navigator.serviceWorker.controller ? 'есть' : 'нет']);
+      performance.getEntriesByType('resource').forEach(function (r) {
+        if (r.duration < 150) return;
+        var u = r.name.replace(/^https?:\/\//, '').replace(/\?.*/, ''); if (u.length > 46) u = u.slice(0, 22) + '…' + u.slice(-22);
+        rows.push([u, ms(r.duration)]);
+      });
+      rows.push(['Причина показа', why]);
+      var d = document.createElement('div'); d.id = 'ozDiag';
+      d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#fff;color:#111;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);padding:12px 14px;font:13px/1.35 -apple-system,system-ui,sans-serif;max-height:80vh;overflow:auto';
+      d.innerHTML = '<b style="font-size:15px">Замер скорости</b> <button style="float:right;border:0;background:#eee;border-radius:8px;padding:4px 10px" onclick="sessionStorage.removeItem(\'oz_diag\');this.parentNode.remove()">✕</button><table style="width:100%;margin-top:8px;border-collapse:collapse">' +
+        rows.map(function (r) { return '<tr><td style="padding:3px 0;border-top:1px solid #eee">' + r[0] + '</td><td style="text-align:right;white-space:nowrap;padding-left:8px;border-top:1px solid #eee"><b>' + r[1] + '</b></td></tr>'; }).join('') +
+        '</table><div style="color:#777;margin-top:8px">Сделайте скриншот и пришлите.</div>';
+      document.body.appendChild(d);
+    }
+    var iv = setInterval(function () {
+      var app = document.getElementById('app');
+      if (app && !app.hidden) { clearInterval(iv); setTimeout(function () { show('справочник открыт'); }, 800); }
+    }, 200);
+    setTimeout(function () { clearInterval(iv); show('прошло 40 с'); }, 40000);
+  } catch (e) {}
+})();
+</script>
+<script>
+(function () {
+  // Как это работает:
+  // 1) Урок в школе (доступ проверяет Prodamus) отправляет сюда ссылку #a=<пропуск>: ключ, адрес зашифрованного файла, версия.
+  // 2) Сайт скачивает зашифрованный справочник из «Файлов» Prodamus и расшифровывает его ключом.
+  //    В пропуске и дата окончания подписки (exp) — до неё справочник работает со значка, в том числе без сети.
+  // 3) Робот раз в 3 дня меняет ключ и файл (пересланная ссылка перестаёт работать). Расшифрованная копия у врача остаётся.
+  //    Новая версия справочника (c в version.json) или конец подписки → сайт ведёт за свежим пропуском через урок.
+  // 4) При каждом открытии и возврате в приложение сайт спрашивает школу личным ключом ученика (t), есть ли доступ.
+  //    Ключ живёт час; новый берём по ключу продления (rt). Запасные проверки: список робота access.json (s) и срок пропуска 2 дня (r).
+  var LESSON = 'https://school.timofeeva-online.ru/learn/MsUmf5w010u7GnQxUhiGHg/theory?app=1';
+  var K = { a: 'orads_a', html: 'orads_html', v: 'orads_hv' };
+  var ls = {
+    get: function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+
+  function b64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function b64(s) { var b = atob(s.trim()), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+
+  // Пропуск из урока
+  var m = location.hash.match(/[#&]a=([A-Za-z0-9_-]+)/);
+  if (m) {
+    try { var p = JSON.parse(new TextDecoder().decode(b64u(m[1]))); if (p.k && p.f && p.c) { ls.set(K.a, JSON.stringify(p)); ls.del('orads_at'); if (typeof p.n === 'string') ls.set('orads_name', p.n.slice(0, 60)); if (typeof p.e === 'string' && /^[^@\s]+@[^@\s]+$/.test(p.e)) ls.set('orads_email', p.e.slice(0, 120)); } } catch (e) {}
+    try { sessionStorage.removeItem('orads_go'); } catch (e) {}
+    history.replaceState(null, '', location.pathname + location.search);
+    load.from = 20; // в уроке шкала уже прошла 0–20%
+  }
+  function pass() { try { return JSON.parse(ls.get(K.a) || 'null'); } catch (e) { return null; } }
+
+  var PAYW = 'https://store.timofeeva-online.ru/sw/PhxeCBk1kEGftvWANzvJwA';
+  // «Оформить подписку» на заставке: форма оплаты Prodamus прямо здесь, без перехода на отдельную страницу.
+  var TRYW = 'https://store.timofeeva-online.ru/sw/THjKA_er5UW_50llMh5vmw';
+  var INVW = 'https://store.timofeeva-online.ru/sw/88WXyQKZn02Ptt2_6LRNNg';
+  function openPay(w) {
+    var q = new URLSearchParams(), em = ls.get('orads_email'), nm = ls.get('orads_name');
+    if (em) q.set('email', em); if (nm) q.set('name', nm);
+    $('gPay').querySelector('iframe').src = w + (q.toString() ? '?' + q.toString() : '');
+    $('gPay').hidden = false; $('gBuy').hidden = w === PAYW; $('gTry').hidden = w === TRYW || syncTrialTag.used !== false;
+  }
+  $('gBuy').addEventListener('click', function (e) { if (navigator.onLine === false) return; e.preventDefault(); openPay(PAYW); });
+  $('gTry').addEventListener('click', function () { if (navigator.onLine === false || syncTrialTag.used !== false) return; openPay(TRYW); });
+  window.addEventListener('message', function (e) {
+    var f = $('gPay').querySelector('iframe'), m = e.data;
+    if (e.origin !== 'https://store.timofeeva-online.ru' || !m || typeof m !== 'object' || e.source !== f.contentWindow) return;
+    if (m.type === 'resize' && m.height > 100) f.style.height = Math.min(1400, Math.ceil(m.height)) + 'px';
+    if ((m.type === 'redirect' || m.type === 'redirect-top') && typeof m.href === 'string' && /^https:\/\//.test(m.href)) location.href = m.href;
+  });
+  function gate(msg, opts) {
+    opts = opts || {};
+    loaderDone(); $('app').hidden = true; $('gate').hidden = false;
+    $('gMsg').textContent = msg;
+    $('gLogin').hidden = $('gRegister').hidden = !opts.login;
+    $('gBuy').hidden = !opts.buy || !!opts.login; $('gTry').hidden = true; $('gRetry').hidden = !opts.retry; $('gPay').hidden = true;
+  }
+  function startHome() {
+    gate('', { login: true });
+    $('gMsg').innerHTML = '<span class="start-line">Помогает шаг&nbsp;за&nbsp;шагом определить категорию и&nbsp;выбрать тактику.</span>' +
+      '<span class="start-line">Чтобы&nbsp;продолжить, зарегистрируйтесь или&nbsp;войдите и&nbsp;оформите&nbsp;подписку.</span>';
+  }
+  // Только после проверки доступа в школе.
+  function purchaseHome() {
+    gate('Чтобы продолжить работу со справочником, оформите подписку.', { buy: true });
+    var p = pass() || {}, token = ls.get('orads_at') || p.t;
+    syncTrialTag(token);
+  }
+  // Данные для вкладки «Профиль» и плашки «Нет сети» внутри справочника.
+  function appData(offline) {
+    // Адрес задаётся после развёртывания сервера аналитики.
+    var ANALYTICS_ENDPOINT = '';
+    var p = pass() || {};
+    window.OZAPP = { offline: !!offline, exp: p.exp || null, c: p.c || null, buy: 'https://store.timofeeva-online.ru/orads-pay', payForm: PAYW, trialForm: 'https://store.timofeeva-online.ru/sw/THjKA_er5UW_50llMh5vmw',
+      school: 'https://school.timofeeva-online.ru/', support: 'https://school.timofeeva-online.ru/?go=support', profile: 'https://school.timofeeva-online.ru/?go=profile', logout: function () { logout(); }, name: ls.get('orads_name') || '', email: ls.get('orads_email') || '', supportForm: 'https://store.timofeeva-online.ru/sw/0qV3eAeyn02sITPVUrUm4Q', invite: inviteUrl(ls.get('orads_pc')), standalone: !!standalone, chat: (function () { try { return JSON.parse(ls.get('orads_chat') || 'null'); } catch (e) { return null; } })(), cache: (function () { try { return JSON.parse(ls.get('orads_cache') || 'null'); } catch (e) { return null; } })(), install: function () { install(); } };
+    if (ANALYTICS_ENDPOINT) window.OZAPP.analytics = { endpoint: ANALYTICS_ENDPOINT, getToken: function () { return ls.get('orads_at') || (pass() || {}).t || ''; } };
+  }
+  function setOffline(off) {
+    if (!window.OZAPP) return;
+    window.OZAPP.offline = off;
+    if (!APPMODE) $('offBar').hidden = !off;
+    try { window.dispatchEvent(new Event('ozapp')); } catch (e) {}
+  }
+  window.addEventListener('offline', function () { setOffline(true); });
+  window.addEventListener('online', function () { setOffline(false); });
+  var APPMODE = false; // новый справочник с нижними вкладками: шапку, «Нет сети» и профиль рисует он сам
+  // Первый вход: каждый пользователь один раз подтверждает, что прочитал предупреждение и принимает Пользовательское соглашение.
+  // Отметка хранится на устройстве отдельно для каждого ученика (по id в школе или почте). Новая редакция соглашения → поднять TERMS_V.
+  var TERMS_V = 1, TERMS_URL = ''; // TERMS_URL — ссылка на Пользовательское соглашение (появится позже)
+  function termsWho() { var p = pass() || {}; return String(p.s || ls.get('orads_email') || 'anon'); }
+  function termsOk() { try { var t = JSON.parse(ls.get('orads_terms') || '{}')[termsWho()]; return !!t && t.v >= TERMS_V; } catch (e) { return false; } }
+  function terms() {
+    if (termsOk() || document.getElementById('ozTc')) return;
+    var d = document.createElement('div'); d.className = 'oz-tc'; d.id = 'ozTc'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+    var doc = TERMS_URL ? '<a href="' + TERMS_URL + '" target="_blank" rel="noopener">Пользовательского соглашения</a>' : 'Пользовательского соглашения';
+    d.innerHTML = '<div class="w"><img src="icon-192.png" alt=""><h2>Перед началом работы</h2>' +
+      '<div class="dc"><b>⚠️ Важно</b><p>Справочник предназначен только для медицинских специалистов. Категория O-RADS и тактика в нём носят справочный характер и не заменяют клинического решения врача. Разработчик не несёт ответственности за медицинские решения, принятые на основе справочника. Всегда сверяйте результат с клинической картиной и официальными рекомендациями.</p></div>' +
+      '<label><input type="checkbox" id="ozTcC"><span>Я медицинский специалист, прочитал(а) предупреждение и принимаю условия ' + doc + '</span></label>' +
+      '<button class="oz-b oz-pr" id="ozTcB" disabled>Начать работу</button></div>';
+    document.body.appendChild(d);
+    var c = d.querySelector('#ozTcC'), b = d.querySelector('#ozTcB'), ov = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    c.addEventListener('change', function () { b.disabled = !c.checked; });
+    b.addEventListener('click', function () {
+      if (!c.checked) return;
+      var all; try { all = JSON.parse(ls.get('orads_terms') || '{}'); } catch (e) { all = {}; }
+      all[termsWho()] = { v: TERMS_V, at: new Date().toISOString() }; ls.set('orads_terms', JSON.stringify(all));
+      document.documentElement.style.overflow = ov; d.remove();
+    });
+  }
+  function show(html, offline) {
+    $('gate').hidden = true; $('app').hidden = false; loaderDone();
+    APPMODE = html.indexOf('id="ozTabs"') >= 0;
+    document.body.classList.toggle('oz-appmode', APPMODE);
+    appData(offline);
+    // Pin each mounted view to the XL student who opened it.
+    var owner = String((pass() || {}).s || '').trim();
+    window.OZAPP.studentId = owner;
+    // Optional access metadata supplied by the school. Never infer billing from expiry alone.
+    var access = (pass() || {}).access;
+    if (access && typeof access === "object") {
+      window.OZAPP.accessKind = ["course", "referral", "trial", "monthly"].indexOf(access.kind) >= 0 ? access.kind : null;
+      window.OZAPP.courseBuyer = access.courseBuyer === true;
+      window.OZAPP.courseGrantEnd = access.courseGrantEnd || null;
+      window.OZAPP.autoRenewal = access.kind === "monthly" && access.autoRenewal === true;
+    }
+    function currentStudent() {
+      var active = pass();
+      return !!active && String(active.s || '').trim() === owner;
+    }
+    window.OZAPP.isCurrentStudent = currentStudent;
+    function checkStudent() {
+      if (currentStudent()) return;
+      $('app').hidden = true;
+      location.reload();
+    }
+    window.addEventListener('storage', function (e) {
+      if (!e.key || e.key === K.a) checkStudent();
+    });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) checkStudent(); });
+    $('offBar').hidden = APPMODE || !offline;
+    var box = $('appBody');
+    html = window.oradsTestFixHtml(html);
+    box.innerHTML = html;
+    box.querySelectorAll('script').forEach(function (o) {
+      var n = document.createElement('script');
+      for (var i = 0; i < o.attributes.length; i++) n.setAttribute(o.attributes[i].name, o.attributes[i].value);
+      n.textContent = o.textContent; o.replaceWith(n);
+    });
+    terms();
+  }
+  // Картинки справочника заранее сохраняем на телефон, чтобы они открывались и без сети (видео — нет, оно слишком большое).
+  // Ход сохранения картинок для работы без сети (присылает sw.js) — показывается в профиле справочника.
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) {
+    var c = e.data && e.data.orads_cache; if (!c) return;
+    ls.set('orads_cache', JSON.stringify(c));
+    if (window.OZAPP) { window.OZAPP.cache = c; try { window.dispatchEvent(new Event('ozapp')); } catch (er) {} }
+  });
+  function precache(html) {
+    if (!navigator.serviceWorker) return;
+    var urls = {}, re = /https:\/\/[^"'\s)<>`]+?\.(?:jpe?g|png|webp|gif|svg)(?:\?[^"'\s)<>`]*)?/gi, m;
+    while ((m = re.exec(html))) urls[m[0].replace(/&amp;/g, '&')] = 1;
+    var list = Object.keys(urls);
+    if (list.length) navigator.serviceWorker.ready.then(function (r) { if (r.active) r.active.postMessage({ precache: list }); }).catch(function () {});
+  }
+  // Экран загрузки: силуэт справочника с бликом + плашка с «эхо» вокруг значка (как в групповом чате).
+  var LD = null;
+  function loader(text, sub) {
+    if (!LD) {
+      LD = document.createElement('div'); LD.className = 'oz-ld';
+      LD.innerHTML = '<div class="sk-hd"><i></i></div><div class="sk-in">' +
+        '<i class="sk" style="width:46%;height:22px"></i>' +
+        '<i class="sk ye" style="height:84px;margin-top:22px;border-radius:18px"></i>' +
+        '<i class="sk" style="width:40%;height:20px;margin-top:26px"></i>' +
+        '<i class="sk ds" style="height:96px;margin-top:14px;border-radius:18px"></i>' +
+        '<div class="sk-g"><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div>' +
+        '<div class="oz-st"><span class="oz-er"><i></i><i></i><i></i><img src="icon-192.png" alt=""></span><span><b></b><small></small><span class="br"><span class="bar"><i></i></span><span class="pc">0%</span></span></span></div>';
+      document.body.appendChild(LD);
+      LD.t0 = Date.now();
+      LD.slow = setTimeout(function () { if (LD) LD.querySelector('small').textContent = 'Медленный интернет, ещё немного…'; }, 12000);
+    }
+    LD.querySelector('b').textContent = text;
+    LD.querySelector('small').textContent = sub || '';
+  }
+  // Шкала загрузки 0–100%. Этап задаёт диапазон (lo–hi); внутри этапа шкала плавно ползёт к hi, не доходя до него,
+  // а настоящие байты (скачивание) двигают её точно. Показанное число всегда догоняет цель плавно, без скачков.
+  var PG = { on: false, lo: 0, hi: 0, t0: 0, real: 0, shown: 0, done: null };
+  function prog(lo, hi) {
+    if (!LD) return;
+    if (!PG.on) { PG.on = true; PG.shown = lo; LD.classList.add('pg'); requestAnimationFrame(progTick); }
+    PG.lo = Math.max(lo, PG.shown); PG.hi = hi; PG.t0 = Date.now(); PG.real = 0;
+  }
+  function progReal(f) { PG.real = Math.max(PG.real, Math.min(1, f)); }
+  function progEnd() { return new Promise(function (res) { if (!PG.on) return res(); PG.lo = 100; PG.hi = 100; PG.done = res;
+    // Если анимация стоит (вкладка в фоне, встроенный браузер не рисует кадры) — не ждём её, открываем справочник.
+    setTimeout(function () { if (PG.done === res) { PG.done = null; res(); } }, 1500); }); }
+  function progTick() {
+    if (!PG.on || !LD) { PG.on = false; return; }
+    var creep = (PG.hi - PG.lo) * 0.85 * (1 - Math.exp(-(Date.now() - PG.t0) / 1200));
+    var target = PG.lo + Math.max(creep, (PG.hi - PG.lo) * PG.real);
+    PG.shown += (target - PG.shown) * 0.12;
+    if (PG.hi === 100 && PG.lo === 100 && 100 - PG.shown < 0.5) PG.shown = 100;
+    LD.querySelector('.bar i').style.width = PG.shown.toFixed(2) + '%';
+    LD.querySelector('.pc').textContent = Math.floor(PG.shown) + '%';
+    if (PG.shown >= 100 && PG.done) { var d = PG.done; PG.done = null; setTimeout(d, 150); }
+    requestAnimationFrame(progTick);
+  }
+  function loaderDone() {
+    if (!LD) return;
+    var l = LD; LD = null; PG.on = false; clearTimeout(l.slow);
+    setTimeout(function () { l.classList.add('gone'); setTimeout(function () { l.remove(); }, 500); }, Math.max(0, 500 - (Date.now() - l.t0)));
+  }
+  // Тихая проверка обновлений поверх открытого справочника: плашка сверху, только если проверка затянулась.
+  var CHK = null;
+  function checking(on) {
+    if (on) {
+      if (CHK) return;
+      CHK = document.createElement('div'); CHK.className = 'oz-chk';
+      CHK.innerHTML = '<span class="oz-er"><i></i><i></i><i></i><img src="icon-192.png" alt=""></span>Проверяем подписку';
+      document.body.appendChild(CHK);
+      CHK.tm = setTimeout(function () { if (CHK) CHK.classList.add('on'); }, 700);
+    } else if (CHK) {
+      var c = CHK; CHK = null; clearTimeout(c.tm); c.classList.remove('on'); setTimeout(function () { c.remove(); }, 400);
+    }
+  }
+  function wipe() { [K.a, K.html, K.v, 'orads_at', 'orads_chat'].forEach(ls.del); }
+
+  // Нужен новый ключ: один раз сами ведём через урок, дальше — кнопка.
+  function needKey(msg) {
+    wipe();
+    var went = false; try { went = !!sessionStorage.getItem('orads_go'); } catch (e) {}
+    if (!went && navigator.onLine !== false) { try { sessionStorage.setItem('orads_go', '1'); } catch (e) {} loader('Обновляем доступ', 'Переходим в школу за новым ключом'); setTimeout(function () { location.href = LESSON; }, 600); setTimeout(function () { gate(msg, { login: true, buy: true }); }, 7000); return; }
+    gate(msg, { login: true, buy: true });
+  }
+
+  function withTimeout(url, ms) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, ms);
+    return fetch(url, { cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+  }
+
+  function decryptFrom(p) {
+    return withTimeout(p.f, 30000).then(function (r) {
+        if (!r.ok) throw new Error('файл ' + r.status);
+        var len = +r.headers.get('Content-Length') || 0;
+        if (!len || !r.body || !r.body.getReader || !window.TextDecoder) return r.text();
+        // Читаем по кусочкам, чтобы шкала шла по настоящим байтам.
+        var rd = r.body.getReader(), dec = new TextDecoder(), got = 0, out = '';
+        return (function pump() { return rd.read().then(function (x) { if (x.done) return out + dec.decode(); got += x.value.length; out += dec.decode(x.value, { stream: true }); progReal(got / len); return pump(); }); })();
+      })
+      .then(function (t) {
+        var all = b64(t);
+        return crypto.subtle.importKey('raw', b64(p.k), 'AES-GCM', false, ['decrypt']).then(function (key) {
+          return crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(0, 12) }, key, all.slice(12));
+        });
+      })
+      .then(function (buf) { return new TextDecoder().decode(buf); });
+  }
+
+  var GRACE = 3 * 864e5; // запас после окончания подписки, если нет интернета
+  // Часы. Без сети берём самое позднее время, которое видели (перевод часов назад не продлевает подписку).
+  // С сетью — время сервера (заодно исправляет часы, если когда-то они убегали вперёд).
+  function now() {
+    var lt = +ls.get('orads_lt') || 0, t = Date.now();
+    if (t > lt) { ls.set('orads_lt', String(t)); return t; }
+    return lt;
+  }
+  function seeServer(r) { try { var d = Date.parse(r.headers.get('Date')); if (d) ls.set('orads_lt', String(d)); } catch (e) {} }
+  function expired(p) { return p.exp && now() > Date.parse(p.exp); }
+  // Без интернета справочник работает не дольше 5 дней после срока пропуска (≈ неделя с последней проверки) и 3 дней после конца подписки.
+  var OFFLINE_MAX = 5 * 864e5;
+  function deadOffline(p) { var t = now(); return (p.exp && t > Date.parse(p.exp) + GRACE) || (p.r && t > Date.parse(p.r) + OFFLINE_MAX); }
+  // Пропуск живёт 2 дня (r): потом при открытии с интернетом незаметно заходим за новым в урок, где подписку проверяет Prodamus.
+  function renewDue(p) { return !p.r || now() > Date.parse(p.r); }
+
+  // Ответ проверок: 'ok' — можно работать, 'off' — сети нет, 'stop' — доступ закрыт (экран уже показан).
+  // version.json: {c: версия справочника, v: версия ключа}. Новая версия справочника → нужен свежий пропуск из урока.
+  function checkVersion(p) {
+    return withTimeout('version.json?t=' + Date.now(), 15000).then(function (r) { seeServer(r); return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (j && j.c && j.c > (ls.get(K.v) || p.c || '')) { needKey('Вышло обновление справочника. Нажмите «Войти», чтобы его получить.'); return 'stop'; }
+        return 'ok';
+      }, function () { return 'off'; });
+  }
+  // access.json: робот каждые 10 минут выкладывает, у кого сейчас есть подписка (t — когда, h — хэши номеров учеников).
+  // Ученика нет в свежем списке → справочник стирается. Список старше 3 часов или старше пропуска не учитываем.
+  function sidHash(s) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode('orads:' + s)).then(function (b) {
+      return Array.prototype.map.call(new Uint8Array(b).slice(0, 8), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    });
+  }
+  function checkAccess(p) {
+    return withTimeout('access.json?t=' + Date.now(), 15000).then(function (r) { seeServer(r); return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!p.s || !j || !j.t || !Array.isArray(j.h)) return 'ok';
+        var t = Date.parse(j.t);
+        if (now() - t > 3 * 36e5 || (p.i && t < Date.parse(p.i))) return 'ok';
+        return sidHash(p.s).then(function (h) {
+          if (j.h.indexOf(h) >= 0) return 'ok';
+          wipe(); gate('Подписка на справочник не активна. Если вы её только что оформили, нажмите «Войти».', { login: true, buy: true });
+          return 'stop';
+        });
+      }, function () { return 'off'; });
+  }
+  // Главная проверка: спрашиваем школу напрямую личным ключом ученика (t из пропуска) — есть ли доступ к уроку справочника.
+  // Ответ: 'ok' / 'stop' (доступа нет) / 'renew' (ключ устарел — нужен заход через школу) / 'skip' (ключа нет или ответ непонятен) / 'off' (нет сети).
+  var SCHOOL = 'https://school.timofeeva-online.ru/api/v1/';
+  var SCHOOL_API = SCHOOL + 'student-course/MsUmf5w010u7GnQxUhiGHg?fields=' + encodeURIComponent('{id,accessEndDate}');
+  function sfetch(url, opt, ms) {
+    var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 10000);
+    opt.cache = 'no-store'; if (ctl) opt.signal = ctl.signal;
+    return fetch(url, opt).then(function (r) { clearTimeout(tm); return r; }, function (e) { clearTimeout(tm); throw e; });
+  }
+  // Ключ школы живёт час. Когда истёк — берём новый по ключу продления (rt) без перехода в школу.
+  function refreshToken(p) {
+    if (!p.rt) return Promise.resolve(false);
+    return sfetch(SCHOOL + 'authorization/refresh', { method: 'PUT', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ token: p.rt }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var b = j && j.success && j.body;
+        if (!b || !b.accessToken) return false;
+        ls.set('orads_at', b.accessToken);
+        if (b.refreshToken && b.refreshToken !== p.rt) { p.rt = b.refreshToken; ls.set(K.a, JSON.stringify(p)); }
+        return true;
+      });
+  }
+  // Дату окончания подписки берём из школы при каждой проверке: если её продлили или поменяли вручную, профиль сразу покажет новую.
+  function setExp(p, sc) {
+    if (!sc || !('accessEndDate' in sc)) return;
+    var e = sc.accessEndDate || null, cur = pass();
+    if (!cur || cur.exp === e) return;
+    cur.exp = e; ls.set(K.a, JSON.stringify(cur)); p.exp = e;
+    if (window.OZAPP) { window.OZAPP.exp = e; try { window.dispatchEvent(new Event('ozapp')); } catch (er) {} }
+  }
+  // Имя и почту тоже берём из школы (не чаще раза в 10 минут): если ученик поменял их в профиле школы, справочник покажет новые.
+  function meSync(token) {
+    syncTrialTag(token);
+    if (Date.now() - (meSync.at || 0) < 6e5) return; meSync.at = Date.now();
+    sfetch(SCHOOL + 'authorization/me?fields=' + encodeURIComponent('{firstName,lastName,email}'), { headers: { Accept: 'application/json', Authorization: 'Bearer ' + token } })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var u = j && j.body; if (!u) return;
+        var nm = [u.firstName, u.lastName].filter(Boolean).join(' ').trim().slice(0, 60), em = String(u.email || '').slice(0, 120), ch = false;
+        if (nm && nm !== ls.get('orads_name')) { ls.set('orads_name', nm); ch = true; }
+        if (/^[^@\s]+@[^@\s]+$/.test(em) && em !== ls.get('orads_email')) { ls.set('orads_email', em); ch = true; }
+        if (ch && window.OZAPP) { window.OZAPP.name = nm || window.OZAPP.name; window.OZAPP.email = em || window.OZAPP.email; try { window.dispatchEvent(new Event('ozapp')); } catch (e) {} }
+      }).catch(function () {});
+    // Код ученика в партнёрской программе школы: из него строим ссылку «Пригласить коллегу» в профиле.
+    sfetch(SCHOOL + 'partnership/member?fields=' + encodeURIComponent('{code}'), { headers: { Accept: 'application/json', Authorization: 'Bearer ' + token } })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var c = j && j.body && String(j.body.code || '');
+        if (!c || !/^[A-Za-z0-9_-]{2,40}$/.test(c) || c === ls.get('orads_pc')) return;
+        ls.set('orads_pc', c);
+        if (window.OZAPP) { window.OZAPP.invite = inviteUrl(c); try { window.dispatchEvent(new Event('ozapp')); } catch (e) {} }
+      }).catch(function () {});
+  }
+  // Проверка пробного периода выполняется облачной функцией по личному ключу ученика.
+  function syncTrialTag(token) {
+    syncTrialTag.used = null;
+    $('gTry').hidden = true;
+    if (!token) return Promise.resolve(null);
+    return sfetch('https://functions.yandexcloud.net/d4e0tm0sk3bt2ggom955', {
+      headers: { Accept: 'application/json', 'X-Student-Token': token }, cache: 'no-store'
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || typeof j.eligible !== 'boolean') return null;
+      var used = !j.eligible;
+      syncTrialTag.used = used;
+      $('gTry').hidden = used || $('gate').hidden || !$('gLogin').hidden || $('gBuy').hidden;
+      if (window.OZAPP) {
+        window.OZAPP.trialUsed = used;
+        try { window.dispatchEvent(new Event('ozapp')); } catch (e) {}
+      }
+      return used;
+    }).catch(function () { return null; });
+  }
+  function inviteUrl(c) { return c ? INVW + '?a_pc=' + encodeURIComponent(c) : ''; }
+  // XL завершает сеанс в фоне. Не показываем кабинет между профилем и входом.
+  var signingOut = false;
+  function logout() {
+    if (signingOut) return;
+    signingOut = true;
+    checking(false);
+    loader('Выходим из аккаунта', 'Открываем вход в школу');
+    LD.style.zIndex = '2147483647';
+    prog(0, 94);
+    $('app').hidden = $('gate').hidden = true;
+    // Personal histories are separate from sign-in state. Leave unowned legacy data untouched.
+    wipe(); ['orads_name', 'orads_email', 'orads_pc', 'orads_cache', 'orads_rep'].forEach(ls.del);
+    try { sessionStorage.removeItem('orads_go'); } catch (e) {}
+    var origin = 'https://school.timofeeva-online.ru';
+    var frame = document.createElement('iframe');
+    frame.hidden = true;
+    frame.style.display = 'none';
+    frame.title = 'Завершение сеанса';
+    function finish(ok) {
+      clearTimeout(timer);
+      window.removeEventListener('message', onLogout);
+      frame.remove();
+      if (!ok) {
+        signingOut = false;
+        gate('Не удалось подтвердить выход из школы. Проверьте соединение и повторите попытку.', {retry:true});
+        $('gRetry').onclick = logout;
+        return;
+      }
+      progEnd().then(function () {
+        wipe();
+        location.replace(origin + '/login?oradsLogout=1&returnUrl=' + encodeURIComponent('/learn/MsUmf5w010u7GnQxUhiGHg/theory?app=1'));
+      });
+    }
+    function onLogout(event) {
+      if (event.origin === origin && event.source === frame.contentWindow && event.data === 'orads:logout:done') finish(true);
+    }
+    window.addEventListener('message', onLogout);
+    var timer = setTimeout(function () { finish(false); }, 15000);
+    frame.src = origin + '/?go=logout&oradsTest=1';
+    document.body.appendChild(frame);
+  }
+  function askSchool(p, token) {
+    return sfetch(SCHOOL_API, { headers: { Accept: 'application/json', Authorization: 'Bearer ' + token } }).then(function (r) {
+      if (r.status === 401) return 401;
+      return r.json().then(function (j) {
+        // Доступ сняли — школа отвечает ошибкой «Доступ запрещен» (accessDenied), а не hasItemAccess: false.
+        if (j && j.success === false && (j.errors || []).some(function (e) { return e && (e.type === 'accessDenied' || e.code === 6); })) return 'no';
+        if (!r.ok) return 'skip';
+        if (j && j.success && j.body && j.body.hasItemAccess === true) { setExp(p, j.body.studentCourse); meSync(token); }
+        return j && j.success && j.body && typeof j.body.hasItemAccess === 'boolean' ? (j.body.hasItemAccess ? 'ok' : 'no') : 'skip';
+      });
+    });
+  }
+  // Главная проверка: спрашиваем школу личным ключом ученика, есть ли доступ к уроку справочника (как это делает сама школа).
+  // Ответ: 'ok' / 'stop' (доступа нет) / 'renew' (ключи устарели — нужен заход через школу) / 'skip' (ключа нет или ответ непонятен) / 'off' (нет сети).
+  function checkSchool(p) {
+    var token = ls.get('orads_at') || p.t;
+    if (!token) return Promise.resolve('skip');
+    return askSchool(p, token).then(function (a) {
+      if (a !== 401) return a;
+      return refreshToken(p).then(function (ok) { return ok ? askSchool(p, ls.get('orads_at')).then(function (b) { return b === 401 ? 'renew' : b; }) : 'renew'; });
+    }).then(function (a) {
+      if (a !== 'no') return a;
+      purchaseHome();
+      return 'stop';
+    }, function (e) { return e && e.name === 'SyntaxError' ? 'skip' : 'off'; });
+  }
+  function verify(p) {
+    return checkSchool(p).then(function (s) {
+      if (s === 'stop' || s === 'off') return s;
+      if (s === 'renew') { renew(); return 'stop'; }
+      // школа подтвердила — список робота не нужен; иначе — запасная проверка по списку
+      return (s === 'ok' ? Promise.resolve('ok') : checkAccess(p)).then(function (a) { return a === 'ok' ? checkVersion(p) : a; });
+    }).then(function (r) { if (r === 'ok') chatCheck(p); return r; });
+  }
+
+  // Ответ поддержки: заглядываем в «Чат техподдержки» школы (сервер чата школы, ключ ученика) —
+  // есть ли там непрочитанное сообщение от школы. Автоответ «Получили ваше сообщение…» ответом не считаем.
+  // Результат {n: непрочитанных, i: номер последнего сообщения, x: начало текста} — для точки на «Профиле» и плашки.
+  var CHAT_HUB = 'wss://cht.xl.ru/hub', AUTO_REPLY = /^Здравствуйте! Получили ваше сообщение в поддержку справочника/;
+  function setChat(r) {
+    ls.set('orads_chat', JSON.stringify(r));
+    if (window.OZAPP) { window.OZAPP.chat = r; try { window.dispatchEvent(new Event('ozapp')); } catch (e) {} }
+  }
+  function chatCheck(p) {
+    var token = ls.get('orads_at') || p.t;
+    if (!token || !window.WebSocket || chatCheck.busy || Date.now() - (chatCheck.at || 0) < 2e4) return;
+    chatCheck.busy = 1; chatCheck.at = Date.now();
+    var ws, fin = false, RS = '\u001e';
+    function done(r) {
+      if (fin) return; fin = true; clearTimeout(tm); chatCheck.busy = 0;
+      try { ws.close(); } catch (e) {}
+      if (r) setChat(r);
+    }
+    function call(id, target, args) { ws.send(JSON.stringify({ type: 1, invocationId: id, target: target, arguments: args }) + RS); }
+    var tm = setTimeout(function () { done(null); }, 12000);
+    try { ws = new WebSocket(CHAT_HUB + '?access_token=' + encodeURIComponent(token)); } catch (e) { return done(null); }
+    ws.onopen = function () { ws.send(JSON.stringify({ protocol: 'json', version: 1 }) + RS); };
+    ws.onerror = ws.onclose = function () { done(null); };
+    ws.onmessage = function (e) {
+      String(e.data).split(RS).forEach(function (f) {
+        if (!f || fin) return;
+        var m; try { m = JSON.parse(f); } catch (er) { return; }
+        if (m.error) return done(null);
+        if (m.type === undefined) return call('1', 'Init', []);
+        if (m.type === 7) return done(null);
+        if (m.type !== 3) return;
+        var b = m.result && m.result.success && m.result.body;
+        if (!b) return done(null);
+        if (m.invocationId === '1') return b.conversationId ? call('2', 'GetConversation', [b.conversationId]) : done({ n: 0, i: -1 });
+        if (m.invocationId === '2') {
+          var last = b.lastMessage, a = last && last.author, seen = typeof b.lastSeenMessageIndex === 'number' ? b.lastSeenMessageIndex : -1;
+          var txt = last ? String(last.plainText || last.text || '').replace(/\s+/g, ' ').trim() : '';
+          var fromSchool = !!(last && a && a.type !== 'student' && !AUTO_REPLY.test(txt));
+          done({ n: fromSchool && last.index > seen ? last.index - seen : 0, i: last ? last.index : -1, x: fromSchool ? txt.slice(0, 140) : '' });
+        }
+      });
+    };
+  }
+
+  // Пропуск устарел: один раз сами ведём через урок (копия справочника остаётся), дальше — кнопка.
+  function renew() {
+    var went = false; try { went = !!sessionStorage.getItem('orads_go'); } catch (e) {}
+    if (!went) { try { sessionStorage.setItem('orads_go', '1'); } catch (e) {} loader('Проверяем подписку', 'Переходим в школу'); setTimeout(function () { location.href = LESSON; }, 300); setTimeout(function () { gate('Чтобы продолжить, войдите ещё раз.', { login: true, buy: true }); }, 7000); return; }
+    gate('Чтобы продолжить, войдите ещё раз.', { login: true, buy: true });
+  }
+
+  function load() {
+    if (signingOut) return;
+    var p = pass();
+    if (p && (ls.get('orads_at') || p.t)) syncTrialTag(ls.get('orads_at') || p.t);
+    if (!p) return startHome();
+    var html = ls.get(K.html);
+    var ready = !!html && ls.get(K.v) === p.c;
+    var online = navigator.onLine !== false;
+    if (!online) {
+      if (deadOffline(p)) { if (expired(p)) wipe(); return gate(expired(p) ? 'Срок подписки закончился. Подключитесь к интернету и войдите, чтобы продлить.' : 'Давно не было проверки подписки. Подключитесь к интернету, чтобы продолжить.', { login: !!expired(p), buy: !!expired(p), retry: !expired(p) }); }
+      if (expired(p) && !html) return gate('Срок подписки закончился. Подключитесь к интернету и войдите, чтобы продлить.', { login: true, buy: true });
+      if (html) return show(html, true);
+      return gate('Нет интернета. Подключитесь, чтобы загрузить справочник в первый раз.', { retry: true });
+    }
+    if (expired(p)) {
+      // Сначала сверяем часы с сервером: вдруг на телефоне время убежало вперёд.
+      if (!load.synced) { load.synced = 1; return withTimeout('version.json?t=' + Date.now(), 15000).then(seeServer, function () {}).then(load); }
+      return needKey('Срок подписки закончился. Если вы её уже продлили, нажмите «Войти».');
+    }
+    if (ready && !renewDue(p)) {
+      show(html, false); precache(html); checking(true);
+      verify(p).then(function (r) { checking(false); if (r === 'off') setOffline(true); });
+      return;
+    }
+    loader('Проверяем подписку', ''); prog(load.from || 0, 30); load.from = 0;
+    verify(p).then(function (r) {
+      if (r === 'stop') return;
+      if (r === 'off') {
+        if (html && !deadOffline(p)) return show(html, true);
+        return gate('Нет связи с сервером. Проверьте интернет и нажмите «Попробовать ещё раз».', { retry: true });
+      }
+      if (renewDue(p)) return renew();
+      loader('Загружаем справочник', ''); prog(30, 90);
+      return decryptFrom(p).then(function (h) {
+        ls.set(K.html, h); ls.set(K.v, p.c);
+        loader('Почти готово', ''); prog(90, 100);
+        return progEnd().then(function () { show(h, false); precache(h); });
+      }, function (e) {
+        if (e && (e.name === 'OperationError' || /файл 40/.test(e.message))) return needKey('Доступ к справочнику нужно обновить: нажмите «Войти».');
+        if (html) return show(html, true);
+        gate('Справочник не загрузился (' + ((e && (e.name + ': ' + e.message)) || 'нет ответа') + '). Проверьте интернет и нажмите «Попробовать ещё раз».', { retry: true });
+      });
+    });
+  }
+
+  $('gRetry').onclick = load;
+  $('bOut').onclick = logout;
+
+  // Установка на телефон: заметная кнопка внизу + подсказка под конкретный браузер.
+  var deferred = null;
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  var ua = navigator.userAgent;
+  var ios = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var android = /android/i.test(ua);
+  function detect() {
+    if (/YaBrowser|YaSearchBrowser|YandexSearch/i.test(ua)) return ios ? 'ios-ya' : 'and-ya';
+    if (/Telegram|Instagram|FBAN|FBAV|VKClient|WhatsApp|; wv\)/i.test(ua)) return 'inapp';
+    if (ios) { if (/CriOS/.test(ua)) return 'ios-chrome'; if (/FxiOS|EdgiOS|OPiOS|OPT\//.test(ua)) return 'ios-other'; return 'ios-safari'; }
+    if (android) { if (/SamsungBrowser/.test(ua)) return 'and-samsung'; if (/Firefox/.test(ua)) return 'and-firefox'; if (/Chrome/.test(ua)) return 'and-chrome'; return 'and-other'; }
+    return 'pc';
+  }
+  var GUIDES = [
+    ['ios-safari', 'iPhone · Safari', ['Нажмите «•••» — кнопка справа от адресной строки внизу экрана. В старых iOS вместо неё квадрат со стрелкой вверх на нижней панели.', 'Выберите «Поделиться» (первый пункт меню).', 'Под рядом круглых кнопок нажмите «Показать больше» (стрелка вверх). В некоторых iOS список уже открыт — тогда просто пролистайте вниз.', 'Выберите «Добавить на экран Домой».', 'Нажмите «Добавить» в правом верхнем углу.']],
+    ['ios-chrome', 'iPhone · Chrome', ['Нажмите кнопку «Поделиться» — квадрат со стрелкой справа в адресной строке (или «•••» внизу → «Поделиться»).', 'Выберите «На экран Домой».', 'Нажмите «Добавить».', 'Если пункта нет — нажмите «Скопировать ссылку» ниже и откройте её в Safari.']],
+    ['ios-ya', 'iPhone · Яндекс Браузер', ['Нажмите ⋮ — три точки справа в адресной строке внизу экрана.', 'В меню выберите «Добавить ярлык на телефон».', 'Подтвердите добавление.']],
+    ['ios-other', 'iPhone · другой браузер', ['Найдите в меню браузера «Поделиться».', 'Выберите «На экран Домой» и нажмите «Добавить».', 'Если пункта нет — нажмите «Скопировать ссылку» ниже и откройте её в Safari: там установка работает всегда.']],
+    ['and-chrome', 'Android · Chrome', ['Нажмите ⋮ в правом верхнем углу.', 'Выберите «Установить приложение» или «Добавить на гл. экран».', 'Подтвердите — «Установить».']],
+    ['and-ya', 'Android · Яндекс Браузер', ['Нажмите ⋮ (или ☰) рядом с адресной строкой.', 'Выберите «Добавить ярлык» / «Добавить на главный экран».', 'Подтвердите — «Добавить».']],
+    ['and-samsung', 'Android · Samsung Internet', ['Нажмите ☰ внизу справа.', 'Выберите «Добавить страницу на» → «Главный экран».', 'Нажмите «Добавить».']],
+    ['and-firefox', 'Android · Firefox', ['Нажмите ⋮ в правом верхнем или нижнем углу.', 'Выберите «Установить» или «Добавить на главный экран».', 'Подтвердите — «Добавить».']],
+    ['and-other', 'Android · другой браузер', ['Откройте меню браузера (⋮ или ☰).', 'Найдите «Добавить на главный экран», «Установить» или «Добавить ярлык».', 'Если пункта нет — нажмите «Скопировать ссылку» ниже и откройте её в Chrome.']],
+    ['inapp', 'Открыто внутри Telegram, WhatsApp и т. п.', ['Встроенный браузер мессенджера не умеет ставить значок.', 'Нажмите «•••» или ⋮ вверху и выберите «Открыть в браузере» (Safari на iPhone, Chrome на Android).', 'Или нажмите «Скопировать ссылку» ниже и вставьте её в браузер. Затем установите по инструкции для этого браузера.']],
+    ['pc', 'Компьютер', ['Chrome, Edge, Яндекс: значок установки ⊕ в правой части адресной строки, или меню → «Установить приложение».', 'Safari на Mac: меню «Файл» → «Добавить в Dock».']]
+  ];
+  var INST = { bar: null };
+  function hideBarUntil() { return +(ls.get('orads_ib') || 0); }
+  function showBar() {
+    if (APPMODE || standalone || INST.bar || Date.now() < hideBarUntil() || $('app').hidden) return;
+    var d = document.createElement('div'); d.className = 'oz-ib';
+    d.innerHTML = '<button class="oz-ib-go"><span>📲</span> Установить на телефон</button><button class="oz-ib-x" aria-label="Скрыть">✕</button>';
+    d.querySelector('.oz-ib-go').onclick = install;
+    d.querySelector('.oz-ib-x').onclick = function () { ls.set('orads_ib', String(Date.now() + 3 * 864e5)); d.remove(); INST.bar = null; document.body.style.paddingBottom = ''; };
+    document.body.appendChild(d); INST.bar = d; document.body.style.paddingBottom = '84px';
+  }
+  function install() {
+    if (deferred) { var e = deferred; deferred = null; e.prompt(); e.userChoice && e.userChoice.then(function (c) { if (c.outcome === 'accepted' && INST.bar) { INST.bar.remove(); INST.bar = null; } }); return; }
+    var cur = detect();
+    var d = document.createElement('div'); d.className = 'oz-sheet';
+    var opts = GUIDES.map(function (g) { return '<option value="' + g[0] + '"' + (g[0] === cur ? ' selected' : '') + '>' + g[1] + '</option>'; }).join('');
+    d.innerHTML = '<div><p class="oz-t" style="font-size:1.2rem">Установить справочник на телефон</p>' +
+      '<p class="oz-p" style="margin:0 0 12px;font-size:.92rem">Значок появится на экране телефона, справочник будет открываться как приложение и работать без интернета.</p>' +
+      '<label class="oz-sl">Ваш браузер<select>' + opts + '</select></label><ol class="oz-steps"></ol>' +
+      '<button class="oz-b oz-gh oz-cp">Скопировать ссылку</button><button class="oz-b oz-pr oz-ok">Понятно</button></div>';
+    var sel = d.querySelector('select'), ol = d.querySelector('ol');
+    function fill() { var g = GUIDES.filter(function (x) { return x[0] === sel.value; })[0]; ol.innerHTML = g[2].map(function (t) { return '<li>' + t + '</li>'; }).join(''); }
+    sel.onchange = fill; fill();
+    d.querySelector('.oz-cp').onclick = function () {
+      var u = location.origin + '/', b = this;
+      (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { b.textContent = 'Ссылка скопирована'; }, function () { prompt('Скопируйте ссылку:', u); });
+    };
+    d.querySelector('.oz-ok').onclick = function () { d.remove(); };
+    d.onclick = function (e) { if (e.target === d) d.remove(); };
+    document.body.appendChild(d);
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
+  window.addEventListener('appinstalled', function () { if (INST.bar) { INST.bar.remove(); INST.bar = null; } });
+  if (!standalone) $('bInstall').hidden = false;
+  $('bInstall').onclick = install;
+  // Плашку показываем, когда открыт сам справочник.
+  new MutationObserver(function () { if (!$('app').hidden) showBar(); else if (INST.bar) { INST.bar.remove(); INST.bar = null; } }).observe($('app'), { attributes: true, attributeFilter: ['hidden'] });
+  // Повторная проверка, пока справочник открыт: при возврате в приложение и каждые 10 минут.
+  // Плашку «Нет сети» снимаем по факту ответа сервера, а не по сигналу телефона: телефон часто не сообщает, что сеть вернулась.
+  function recheck() {
+    if (signingOut || location.hash === '#start') return;
+    var p = pass(); if (!p) return;
+    if ($('app').hidden || expired(p) || renewDue(p)) { if (navigator.onLine === false || LD) return; return load(); }
+    if (recheck.busy) return; recheck.busy = 1;
+    verify(p).then(function (r) { recheck.busy = 0; if (r !== 'stop') setOffline(r === 'off'); }, function () { recheck.busy = 0; });
+  }
+  window.addEventListener('online', recheck);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') recheck(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) recheck(); });
+  setInterval(function () { if (document.visibilityState === 'visible') recheck(); }, 10 * 6e4);
+  // Пока нет сети (плашка «Нет сети» или экран «Попробовать ещё раз») — пробуем каждые 20 секунд.
+  setInterval(function () {
+    if (document.visibilityState !== 'visible') return;
+    if ((window.OZAPP && window.OZAPP.offline && !$('app').hidden) || (!$('gate').hidden && !$('gRetry').hidden)) recheck();
+  }, 2e4);
+  // Демо анимаций: orads.timofeeva-online.ru/#demo — показывает экраны загрузки по очереди, данные не трогает.
+  if (location.hash === '#demo') {
+    history.replaceState(null, '', location.pathname);
+    var tag = document.createElement('div');
+    tag.setAttribute('style', 'position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;z-index:300;background:rgba(0,0,0,.6);color:#fff;font:600 12px/1 system-ui;padding:6px 10px;border-radius:10px');
+    document.body.appendChild(tag);
+    var steps = [
+      [3500, '1/5 Переход из урока', function () { var c = document.createElement('div'); c.className = 'oz-ld'; c.id = 'demoCov'; c.innerHTML = '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:17px"><span class="oz-er" style="width:120px;height:120px;flex-basis:120px;margin-bottom:18px"><i></i><i></i><i></i><img src="icon-192.png" alt="" style="width:64px;height:64px;border-radius:16px;box-shadow:0 6px 20px rgba(117,43,45,.25)"></span>Открываем справочник<span style="font-weight:500;font-size:14px;color:#86868b">Проверяем подписку…</span></div>'; document.body.appendChild(c); }],
+      [3000, '2/5 Первое открытие: проверка', function () { var d = document.getElementById('demoCov'); if (d) d.remove(); loader('Проверяем подписку', 'Справочник O-RADS US'); }],
+      [4000, '3/5 Первое открытие: загрузка', function () { loader('Загружаем справочник', 'Сохраняем на телефон для работы без сети'); }],
+      [3500, '4/5 Долгая загрузка', function () { LD.querySelector('small').textContent = 'Почти готово, ещё немного…'; }],
+      [4000, '5/5 Повторное открытие', function () { show(ls.get(K.html) || '<div style="padding:24px">Здесь будет справочник</div>', false); setTimeout(function () { checking(true); }, 300); }]
+    ];
+    var i = 0;
+    (function next() {
+      if (i >= steps.length) { checking(false); tag.textContent = 'Конец демо'; setTimeout(function () { tag.remove(); load(); }, 1500); return; }
+      var st = steps[i++]; tag.textContent = st[1]; st[2](); setTimeout(next, st[0]);
+    })();
+  } else if (location.hash === '#start') startHome();
+  else load();
+  showBar();
+
+  // Окно справочника: закрытие свайпом вниз (за полоску или когда окно прокручено к началу).
+  (function () {
+    var sh = null, y0 = 0, x0 = 0, dy = 0, t0 = 0, base = '', drag = false, decided = false;
+    document.addEventListener('touchstart', function (e) {
+      var s = document.getElementById('ozSheet');
+      if (!s || !s.classList.contains('on') || !s.contains(e.target) || e.touches.length > 1) return;
+      if (e.target.closest && e.target.closest('video, input, textarea, .oz-zoom')) return;
+      var onGrip = e.target.closest && e.target.closest('.grip, .sh');
+      if (!onGrip && s.scrollTop > 0) return;
+      sh = s; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; t0 = Date.now(); drag = false; decided = false;
+      base = getComputedStyle(s).transform; if (base === 'none') base = '';
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (!sh) return;
+      var d = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
+      if (!decided) { if (Math.abs(d) < 6 && Math.abs(dx) < 6) return; decided = true; drag = d > 0 && Math.abs(d) > Math.abs(dx); if (!drag) { sh = null; return; } }
+      if (sh.scrollTop > 0 && !(e.target.closest && e.target.closest('.grip, .sh'))) { sh = null; return; }
+      dy = Math.max(0, d);
+      e.preventDefault();
+      sh.style.transition = 'none';
+      sh.style.transform = base + ' translateY(' + dy + 'px)';
+    }, { passive: false });
+    document.addEventListener('touchend', function () {
+      if (!sh) return;
+      var s = sh; sh = null;
+      if (!drag) return;
+      var fast = dy / Math.max(1, Date.now() - t0) > 0.6;
+      s.style.transition = '';
+      if (dy > 110 || (fast && dy > 40)) {
+        s.style.transform = base + ' translateY(' + (s.offsetHeight + 40) + 'px)';
+        setTimeout(function () { var x = document.getElementById('ozX'); if (x) x.click(); s.style.transform = ''; }, 200);
+      } else {
+        s.style.transform = '';
+      }
+    });
+  })();
+
+  // Картинка во весь экран: нажатие на картинку в окне. Два пальца — увеличить, двойное касание — приблизить/вернуть, свайп вниз или ✕ — закрыть.
+  (function () {
+    document.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('#ozSb img');
+      if (!img || e.target.closest('.oz-zoom')) return;
+      e.preventDefault(); e.stopPropagation();
+      open(img.currentSrc || img.src, img.alt);
+    }, true);
+    function open(src, alt) {
+      var o = document.createElement('div'); o.className = 'oz-zoom';
+      o.innerHTML = '<img alt=""><button aria-label="Закрыть">✕</button>';
+      var im = o.querySelector('img'); im.src = src; im.alt = alt || '';
+      document.body.appendChild(o); requestAnimationFrame(function () { o.classList.add('on'); });
+      var sc = 1, tx = 0, ty = 0, st = null, lastTap = 0;
+      function apply(anim) { im.style.transition = anim ? 'transform .2s' : 'none'; im.style.transform = 'translate(-50%,-50%) translate(' + tx + 'px,' + ty + 'px) scale(' + sc + ')'; }
+      function close() { o.classList.remove('on'); setTimeout(function () { o.remove(); }, 200); document.removeEventListener('keydown', key); }
+      function key(e) { if (e.key === 'Escape') close(); }
+      document.addEventListener('keydown', key);
+      apply(false);
+      o.querySelector('button').onclick = function (e) { e.stopPropagation(); close(); };
+      function dist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+      o.addEventListener('touchstart', function (e) {
+        var t = e.touches;
+        if (t.length === 2) st = { d: dist(t), sc: sc, tx: tx, ty: ty, pinch: true };
+        else if (t.length === 1) {
+          var now = Date.now();
+          if (now - lastTap < 300) { if (sc > 1) { sc = 1; tx = ty = 0; } else { sc = 2.5; tx = (innerWidth / 2 - t[0].clientX) * 1.5; ty = (innerHeight / 2 - t[0].clientY) * 1.5; } apply(true); lastTap = 0; st = null; return; }
+          lastTap = now;
+          st = { x: t[0].clientX, y: t[0].clientY, tx: tx, ty: ty, pinch: false, moved: false };
+        }
+      }, { passive: true });
+      o.addEventListener('touchmove', function (e) {
+        if (!st) return; e.preventDefault(); var t = e.touches;
+        if (st.pinch && t.length === 2) { sc = Math.min(6, Math.max(1, st.sc * dist(t) / st.d)); if (sc === 1) { tx = ty = 0; } apply(false); return; }
+        if (!st.pinch && t.length === 1) {
+          var dx = t[0].clientX - st.x, dy = t[0].clientY - st.y; if (Math.abs(dx) + Math.abs(dy) > 8) st.moved = true;
+          if (sc > 1) { tx = st.tx + dx; ty = st.ty + dy; } else { ty = Math.max(0, dy); o.style.background = 'rgba(0,0,0,' + Math.max(.3, 1 - ty / 400) + ')'; }
+          apply(false);
+        }
+      }, { passive: false });
+      o.addEventListener('touchend', function (e) {
+        if (!st || e.touches.length) return;
+        if (!st.pinch && sc === 1) { if (ty > 120) return close(); ty = 0; o.style.background = ''; apply(true); }
+        st = null;
+      });
+      o.addEventListener('wheel', function (e) { e.preventDefault(); sc = Math.min(6, Math.max(1, sc * (e.deltaY < 0 ? 1.15 : 0.87))); if (sc === 1) tx = ty = 0; apply(false); }, { passive: false });
+      o.addEventListener('click', function (e) { if (e.target === o) close(); });
+    }
+  })();
+})();
+</script>
+<script>
+/* Переносы строк: короткие слова (предлоги, союзы, «же», числа с единицами, названия в «ёлочках») не остаются одни в конце или начале строки. */
+(function () {
+  var NB = ' ', SKIP = /^(SCRIPT|STYLE|TEXTAREA|INPUT|CODE|PRE|SELECT|OPTION|svg)$/i;
+  function fix(t) {
+    var o = t;
+    t = t.replace(/\b([A-Z]{1,3})-(RADS|IOTA)/g, '$1\u2011$2');
+    t = t.replace(/«([^«»\n]{1,32})»/g, function (m, x) { return '«' + x.replace(/ +/g, NB) + '»'; });
+    for (var i = 0; i < 2; i++) t = t.replace(/(^|[\s«("„ ])([А-Яа-яЁёA-Za-z]{1,2}|№|и|а|в|к|с|у|о)\s+(?=\S)/g, '$1$2' + NB);
+    t = t.replace(/(\S)\s+(—|–)(?=\s)/g, '$1' + NB + '$2');
+    t = t.replace(/(через|после|около|более|менее)\s+(?=\d)/g, '$1' + NB);
+    t = t.replace(/\s+(же|ли|бы|ль)(?=[\s.,!?:;»)]|$)/g, NB + '$1');
+    t = t.replace(/(\d)\s+(?=(₽|%|мм|см|мес\.?|дн\.?|дн(я|ей)|день|г\.|лет|года?|руб|января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря))/g, '$1' + NB);
+    t = t.replace(/([^\s])\s+([A-Za-zА-Яа-яЁё]{1,2}|\d{1,2}|›|→)(?=[.,!?:;»)]?$)/g, '$1' + NB + '$2');
+    return t === o ? null : t;
+  }
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { var f = fix(root.nodeValue); if (f !== null) root.nodeValue = f; return; }
+    if (root.nodeType !== 1 || SKIP.test(root.nodeName) || root.isContentEditable) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { for (var e = n.parentNode; e && e !== root.parentNode; e = e.parentNode) if (e.nodeType === 1 && SKIP.test(e.nodeName)) return NodeFilter.FILTER_REJECT; return /\s/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP; } }), n, list = [];
+    while ((n = w.nextNode())) list.push(n);
+    list.forEach(function (x) { var f = fix(x.nodeValue); if (f !== null) x.nodeValue = f; });
+  }
+  window.ozTypo = walk;
+  walk(document.body);
+  var q = [], busy = false;
+  new MutationObserver(function (ms) {
+    ms.forEach(function (m) { if (m.type === 'characterData') q.push(m.target); else m.addedNodes.forEach(function (a) { q.push(a); }); });
+    if (busy) return; busy = true;
+    requestAnimationFrame(function () { var l = q; q = []; l.forEach(walk); busy = false; });
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
+
+
+<script>
+(() => {
+  const url = 'https://school.timofeeva-online.ru/access';
+  function paymentHelp(host) {
+    if (!host || host.querySelector('.oz-payment-help')) return;
+    const note = document.createElement('div');
+    note.className = 'oz-payment-help';
+    note.style.cssText = 'padding:10px 8px;text-align:center;color:#594e50;font:13px/1.4 system-ui;flex:none';
+    note.innerHTML = `Если вы уже оплатили подписку, напишите нам. Мы проверим платёж.<br>
+      <button type="button" aria-label="Скопировать адрес timofeeva-online@mail.ru" style="white-space:nowrap;display:inline-block;background:none;border:0;padding:7px 0;color:#752b2d;font:600 min(15px,5vw) system-ui;text-decoration:underline;cursor:pointer;user-select:text">timofeeva-online@mail.ru</button>
+      <span role="status" style="display:block">Нажмите, чтобы скопировать адрес</span>`;
+    const button = note.querySelector('button'), status = note.querySelector('span');
+    let timer;
+    button.onclick = async () => {
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(button.textContent.trim());
+      } catch {
+        status.textContent = 'Скопируйте выделенный адрес';
+        const selection = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(button);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        try { if (!document.execCommand('copy')) return; } catch { return; }
+        selection.removeAllRanges();
+      }
+      status.textContent = 'Адрес скопирован';
+      timer = setTimeout(() => { status.textContent = 'Нажмите, чтобы скопировать адрес'; }, 3000);
+    };
+    host.append(note);
+  }
+  paymentHelp(document.getElementById('gPay'));
+  function manage() {
+    const panel = document.createElement('dialog');
+    panel.setAttribute('aria-label','Управление подпиской O-RADS US');
+    panel.style.cssText = 'width:min(960px,96vw);height:92dvh;max-width:96vw;max-height:96dvh;padding:0;border:0;border-radius:16px;color:#332629;background:white;font:15px/1.4 system-ui;margin:auto';
+    panel.innerHTML = `<div style="display:flex;flex-direction:column;height:100%">
+      <header style="padding:14px 18px">
+        <button type="button" style="float:right;padding:6px 12px;color:#772d31;background:#f7eeee;border:0;border-radius:8px;cursor:pointer">Закрыть</button>
+        <strong>Подписка O-RADS US</strong>
+        <p style="margin:10px 0 0">В разделе «Подписки» нажмите ⋯ у справочника и выберите «Остановить продление». Доступ сохранится до конца оплаченного периода.</p>
+      </header>
+      <iframe title="Доступы и оплаты XL" referrerpolicy="no-referrer" style="width:100%;flex:1;min-height:0;border:0"></iframe>
+      <a style="padding:12px 18px;color:#772d31" target="_blank" rel="noopener noreferrer" href="${url}">Открыть в отдельной вкладке</a>
+    </div>`;
+    panel.querySelector('button').onclick = () => panel.close();
+    panel.querySelector('iframe').style.minHeight = '240px';
+    panel.firstElementChild.style.overflowY = 'auto';
+    paymentHelp(panel.firstElementChild);
+    panel.onclose = () => panel.remove();
+    document.body.append(panel);
+    panel.showModal();
+    panel.querySelector('iframe').src = url;
+  }
+  function attach() {
+    const form = document.querySelector('#ozSb .ozpay-f, #ozSb iframe[title="Оплата подписки"]');
+    if (form) paymentHelp(form.closest('.ozpay') || form.parentElement);
+    const pay = document.getElementById('ozPay');
+    if (!pay || document.getElementById('manageProfile')) return;
+    const button = document.createElement('button');
+    button.id = 'manageProfile';
+    button.className = 'meb gh';
+    button.type = 'button';
+    button.textContent = 'Управлять подпиской';
+    button.onclick = manage;
+    pay.after(button);
+    document.querySelectorAll('#ozMain .mesm, #ozMain p').forEach(note => {
+      if (/Автопродление включено|Подписка продлевается автоматически|Бесплатный доступ от школы/.test(note.textContent.replace(/\s+/g,' ')))
+        note.textContent = 'Статус продления можно проверить в разделе «Управлять подпиской».';
+    });
+  }
+  new MutationObserver(attach).observe(document.body,{childList:true,subtree:true});
+  attach();
+})();
+</script>
+</body>
+</html>

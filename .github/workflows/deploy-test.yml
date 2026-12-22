@@ -1,7 +1,7 @@
 name: Publish login test
 on:
   push:
-    branches: [main]
+    branches: [codex/ui-01-13]
     paths: ['test.html', '.github/workflows/deploy-test.yml']
 jobs:
   deploy-test:
@@ -14,4 +14,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           set -e
-          aws --endpoint-url=https://storage.yandexcloud.net s3 cp test.html s3://orads.timofeeva-online.ru/test --content-type 'text/html; charset=utf-8' --cache-control 'no-store'
+          aws --endpoint-url=https://storage.yandexcloud.net s3 cp test.html s3://orads.timofeeva-online.ru/test.html --content-type 'text/html; charset=utf-8' --cache-control 'no-store'

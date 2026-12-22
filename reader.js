@@ -252,6 +252,18 @@ function ozSearch(nodes, terms, tables) {
     for(const item of items){
       const row=el(rows,'button','','osRow');
       row.innerHTML='<i>'+icons[item.group]+'</i><span></span>'+icon('<path d="m9 6 6 6-6 6"/>');
+      if(item.group===1 && item.images[0]?.u){
+        const box=row.querySelector('i');
+        box.className='osThumb';
+        const thumb=new Image();
+        thumb.alt='';
+        thumb.loading='lazy';
+        thumb.decoding='async';
+        thumb.onload=()=>box.querySelector('svg')?.remove();
+        thumb.onerror=()=>thumb.remove();
+        box.append(thumb);
+        thumb.src=item.images[0].u;
+      }
       const body=row.querySelector('span');el(body,'b',item.title);
       if(item.body)el(body,'small',item.body);
       row.onclick=()=>show(item);

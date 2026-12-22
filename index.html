@@ -546,8 +546,8 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
     var d = document.createElement('div'); d.className = 'oz-tc'; d.id = 'ozTc'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
     var doc = TERMS_URL ? '<a href="' + TERMS_URL + '" target="_blank" rel="noopener">Пользовательского соглашения</a>' : 'Пользовательского соглашения';
     d.innerHTML = '<div class="w"><img src="icon-192.png" alt=""><h2>Перед началом работы</h2>' +
-      '<div class="dc"><b>⚠️ Важно</b><p>Справочник предназначен только для медицинских специалистов. Категория O-RADS и тактика в нём носят справочный характер и не заменяют клинического решения врача. Разработчик не несёт ответственности за медицинские решения, принятые на основе справочника. Всегда сверяйте результат с клинической картиной и официальными рекомендациями.</p></div>' +
-      '<label><input type="checkbox" id="ozTcC"><span>Я медицинский специалист, прочитал(а) предупреждение и принимаю условия ' + doc + '</span></label>' +
+      '<div class="dc"><b>⚠️ Важно</b><p>Категория O-RADS и предложенная тактика носят справочный характер и не заменяют клинического решения врача. Разработчик не несёт ответственности за медицинские решения, принятые на основе справочника. Всегда сверяйте результат с клинической картиной и официальными рекомендациями.</p></div>' +
+      '<label><input type="checkbox" id="ozTcC"><span>Я прочитал(а) предупреждение и принимаю условия ' + doc + '</span></label>' +
       '<button class="oz-b oz-pr" id="ozTcB" disabled>Начать работу</button></div>';
     document.body.appendChild(d);
     var c = d.querySelector('#ozTcC'), b = d.querySelector('#ozTcB'), ov = document.documentElement.style.overflow;
@@ -593,6 +593,9 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
     $('offBar').hidden = APPMODE || !offline;
     var box = $('appBody');
     html = window.oradsTestFixHtml(html);
+    // Apply to both the downloaded and cached reference before the profile template runs.
+    html = html.replace(/Справочник\s+предназначен\s+только\s+для\s+медицинских\s+специалистов\.\s*/gi, '')
+      .replaceAll('Категория O-RADS и тактика в нём носят', 'Категория O-RADS и предложенная тактика носят');
     if (window.ozReader) html = window.ozReader.install(html);
     box.innerHTML = html;
     box.querySelectorAll('script').forEach(function (o) {

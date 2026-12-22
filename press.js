@@ -1,0 +1,98 @@
+// Shared by the reader, its dialogs and the post-payment screen.
+(() => {
+  const controls = 'button,a[href],[role="button"],summary,.dyhi[data-i],input[type="button"],input[type="submit"],label:has(input[type="radio"],input[type="checkbox"])';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const running = new WeakMap();
+  let held;
+
+  function target(e) {
+    const el = e.target.closest?.(controls);
+    if (!el || el.closest(':disabled,[aria-disabled="true"],[inert],.tile.off') ||
+        el.querySelector('input:disabled')) return;
+    return el;
+  }
+
+  function release(press, delay = 0) {
+    if (!press) return;
+    if (held === press) held = null;
+    const {el, animation} = press;
+    clearTimeout(press.timer);
+    const lift = () => {
+      if (running.get(el) !== press) return;
+      if (!el.isConnected || reduced.matches) {
+        animation.cancel();
+        running.delete(el);
+        return;
+      }
+      animation.onfinish = () => {
+        animation.cancel();
+        if (running.get(el) === press) running.delete(el);
+      };
+      animation.reverse();
+    };
+    if (delay) press.timer = setTimeout(lift, delay);
+    else lift();
+  }
+
+  function down(el, e) {
+    release(held);
+    if (!el || !el.animate) return;
+    // The original answer buttons already have the reference pointer animation.
+    if (e.pointerId != null && el.matches('#oz .opt')) return;
+    const previous = running.get(el);
+    if (previous) {
+      clearTimeout(previous.timer);
+      previous.animation.cancel();
+    }
+    const style = getComputedStyle(el);
+    const rgb = style.color.match(/[\d.]+/g)?.map(Number);
+    const lightText = rgb && rgb[0]*.299 + rgb[1]*.587 + rgb[2]*.114 > 170;
+    const frame = {};
+    if (!reduced.matches && style.display !== 'inline') frame.scale = '0.98';
+    const nativeHighlight = e.pointerId != null && el.matches('#oz .row.ed,#oz .cheat');
+    if (!nativeHighlight) {
+      if (lightText || style.backgroundImage !== 'none') {
+        frame.filter = 'brightness(.86)';
+        frame.boxShadow = 'inset 0 0 0 2px rgba(255,255,255,.32)';
+      } else {
+        frame.backgroundColor = '#fbf4f4';
+        frame.borderColor = '#752b2d';
+        frame.boxShadow = 'inset 0 0 0 1px #752b2d';
+      }
+    }
+    if (!Object.keys(frame).length) return;
+    const animation = el.animate([{},frame], {
+      duration: reduced.matches ? 1 : 120, easing:'ease-out', fill:'both'
+    });
+    held = {el,animation,id:e.pointerId,x:e.clientX,y:e.clientY,key:e.key};
+    running.set(el,held);
+  }
+
+  const opts = {capture:true, passive:true};
+  document.addEventListener('pointerdown', e => {
+    if (e.isPrimary && e.button === 0) down(target(e),e);
+  },opts);
+  document.addEventListener('pointermove', e => {
+    if (held?.id === e.pointerId && Math.hypot(e.clientX-held.x,e.clientY-held.y)>10) release(held);
+  },opts);
+  document.addEventListener('pointerup', e => {
+    if (held?.id === e.pointerId) release(held,90);
+  },opts);
+  document.addEventListener('pointercancel', e => {
+    if (held?.id === e.pointerId) release(held);
+  },opts);
+  document.addEventListener('keydown', e => {
+    if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || !['Enter',' '].includes(e.key)) return;
+    const el=target(e);
+    if (el && !(el.matches('a') && e.key===' ')) down(el,e);
+  },opts);
+  document.addEventListener('keyup', e => {
+    if (held?.key===e.key) release(held,90);
+  },opts);
+  const reset = () => release(held);
+  window.addEventListener('scroll',reset,opts);
+  window.addEventListener('blur',reset);
+  window.addEventListener('pagehide',reset);
+  document.addEventListener('visibilitychange',reset);
+  document.addEventListener('pointerleave',reset);
+})();

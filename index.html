@@ -203,6 +203,14 @@ html.tgib body{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-sc
 @media(min-width:640px){#ozSearchDialog{border-radius:24px;max-height:92dvh}}
 @media(max-width:639px){#ozSearchDialog{height:100dvh}}
 </style>
+<style>
+/* These controls formerly applied their own scale on top of shared feedback. */
+#oz .btn:active,#oz .dygo:active,#oz .dyhi:active,#oz .reci:active,.ozsup .ozsup-b:active{transform:none!important}
+@media(prefers-reduced-motion:reduce){
+  #oz .opt.press,#oz .opt:active,#oz .row.ed,#oz .cheat{transform:none!important;transition:none!important}
+}
+</style>
+<script defer src="press.js"></script>
 <script src="reader.js"></script>
 <script>
 window.ozMotion=(()=>{

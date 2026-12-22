@@ -2,9 +2,9 @@
 // Оболочка сайта: сначала сеть, без сети — сохранённая копия.
 // Картинки и шрифты: сохраняем при первом показе.
 // Сам справочник (ответ сервера) хранится не здесь, а в памяти страницы (localStorage) вместе с датой проверки подписки.
-const SHELL = 'orads-shell-v52';
+const SHELL = 'orads-shell-v53';
 const MEDIA = 'orads-media-v1';
-const SHELL_FILES = ['./', './index.html', './reader.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const SHELL_FILES = ['./', './index.html', './reader.js', './press.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));

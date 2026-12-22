@@ -127,6 +127,94 @@ html.tgib body{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-sc
   <div class="oz-ft"><span id="who"></span><button id="bInstall" hidden>📲 Установить на телефон</button><button id="bOut">Выйти</button></div>
 </div>
 <script>
+window.ozMotion=(()=>{
+  const art={"css":".terminal{width:218px;height:176px;position:relative;animation:out .32s 2.24s both;isolation:isolate}\n.slot{position:absolute;bottom:5px;width:100%;height:57px;border-radius:22px;background:linear-gradient(115deg,#702333,#421020 75%,#591328);box-shadow:0 10px 12px -6px #54132269,inset 0 -2px 3px #340b18}\n.slot:before{content:'';position:absolute;inset:0 0 11px;border-radius:21px;background:linear-gradient(165deg,#ed9b9d,#b74c5c 35%,#88283c 76%,#68192c);box-shadow:inset 0 2px 2px #ffd6cb,inset 0 -3px 4px #5a1127}\n.slot:after{content:'';position:absolute;top:15px;left:19px;width:180px;height:10px;border-radius:10px;background:#210c16;box-shadow:0 2px 1px #ffc3bf99,0 -2px 2px #500f19,inset 0 3px 4px #090409}\n.mask{overflow:hidden;position:absolute;inset:0 0 38px}\n.bank{width:146px;height:92px;position:absolute;left:36px;bottom:13px;border-radius:12px;background:linear-gradient(128deg,#ffd8ce 0%,#d88787 8%,#ad4356 33%,#782039 72%,#a83f51);color:#fff5e9;box-shadow:inset 0 1px 2px #ffded4,inset -2px -2px 3px #61112d,0 3px #550f23,0 8px 9px #29051666;text-align:left;padding:13px;font:bold 13px Georgia;letter-spacing:.6px;text-shadow:0 1px 1px #621831;animation:insert 2.1s both;overflow:hidden}\n.bank:after{content:'';display:block;margin-top:11px;width:27px;height:21px;border-radius:5px;background:linear-gradient(90deg,transparent 30%,#91612d 31% 33%,transparent 34% 66%,#91612d 67% 69%,transparent 70%),repeating-linear-gradient(transparent 0 6px,#99632d 6px 7px),linear-gradient(120deg,#c28d4a,#fff4bf 45%,#be8142);box-shadow:0 1px 1px #ffe2aa,inset 0 1px 2px #89541b}\n.bank:before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#fff5 50%,transparent 65%);animation:glint 1.5s both}\n@keyframes glint{from{transform:translateX(-100%)}to{transform:translateX(100%)}}\n@keyframes insert{0%{opacity:0;transform:translateY(25px) rotate(-12deg)}15%{opacity:1}35%{transform:translateY(-15px) rotate(-6deg)}60%{transform:none}100%{transform:translateY(115px)}}.icon{width:128px;stroke:#752b2d;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;fill:none;animation:out .3s 2.64s both}\n.line{stroke-dasharray:1;animation:trace 1.45s ease-in-out both}\n.done{stroke-width:5;animation-duration:.42s;animation-delay:1.45s}\n@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}\n@keyframes out{to{opacity:0;transform:translateY(-8px)}}\n.lock{transform-origin:41px 52px;animation:unlock .88s 1.05s ease-in-out both}\n@keyframes unlock{35%{transform:translateY(-13px) scaleX(1)}100%{transform:translateY(-13px) scaleX(-.76)}}\n.safe{width:172px;overflow:visible}\n.safe .lock{animation-timing-function:cubic-bezier(.42,0,.24,1)}\n.safe .done{animation-delay:1.9s}\n","lock":"<svg class=\"icon safe\" viewBox=\"0 0 120 120\" stroke=\"none\" style=\"stroke:none\">\n<defs>\n<linearGradient id=\"metal\" x2=\"0\" y2=\"1\"><stop stop-color=\"#fff\"/><stop offset=\".24\" stop-color=\"#cacbd2\"/><stop offset=\".5\" stop-color=\"#777884\"/><stop offset=\".7\" stop-color=\"#eeeef4\"/><stop offset=\"1\" stop-color=\"#797782\"/></linearGradient>\n<linearGradient id=\"wine\" x2=\".85\" y2=\"1\"><stop stop-color=\"#dd8690\"/><stop offset=\".25\" stop-color=\"#b24d5c\"/><stop offset=\".68\" stop-color=\"#8b293b\"/><stop offset=\"1\" stop-color=\"#541323\"/></linearGradient>\n<linearGradient id=\"rim\" x2=\".15\" y2=\"1\"><stop stop-color=\"#ffd1ca\"/><stop offset=\".4\" stop-color=\"#aa5960\"/><stop offset=\"1\" stop-color=\"#561224\"/></linearGradient>\n<filter id=\"soft\" x=\"-50%\" y=\"-200%\" width=\"200%\" height=\"500%\"><feGaussianBlur stdDeviation=\"3\"/></filter>\n<path id=\"bar\" d=\"M41 72V42a19 19 0 0 1 38 0v12\"/>\n</defs>\n<ellipse cx=\"62\" cy=\"106\" rx=\"31\" ry=\"3\" fill=\"#571026\" opacity=\".28\" filter=\"url(#soft)\"/>\n<rect x=\"26\" y=\"51\" width=\"68\" height=\"53\" rx=\"14\" fill=\"#501425\"/>\n<rect x=\"26\" y=\"49\" width=\"68\" height=\"52\" rx=\"14\" fill=\"url(#rim)\"/>\n<ellipse cx=\"79\" cy=\"52\" rx=\"6\" ry=\"2\" fill=\"#411021\"/>\n<g class=\"lock\" stroke-linecap=\"butt\"><use href=\"#bar\" stroke=\"#60606b\" stroke-width=\"9\"/><use href=\"#bar\" stroke=\"url(#metal)\" stroke-width=\"7.5\"/><use href=\"#bar\" stroke=\"white\" opacity=\".72\" stroke-width=\"1.6\" transform=\"translate(-1 -1)\"/></g>\n<rect x=\"27\" y=\"53\" width=\"66\" height=\"47\" rx=\"12\" fill=\"url(#wine)\"/>\n<path d=\"M31 62 Q33 55 42 55 H80\" stroke=\"#ffdad5\" stroke-width=\"1\" opacity=\".6\"/>\n<g style=\"animation:hide 1.94s both\" fill=\"#431020\" stroke=\"#e18b8b\" stroke-width=\".6\"><path d=\"M57 76a6 6 0 1 1 6 0l2 10h-10z\"/></g>\n<path class=\"line done\" stroke=\"white\" pathLength=\"1\" d=\"M47 75l9 9 17-18\"/></svg>","card":"<div class=\"terminal\"><div class=\"slot\"></div><div class=\"mask\"><div class=\"bank\">O-RADS US</div></div></div>"};
+  const style=document.createElement('style');
+  style.textContent=`
+  .oz-image-state[aria-busy] .oz-image-status{position:relative;overflow:hidden;background:#241d24;color:white;min-height:145px;display:grid;place-items:center}
+  .oz-image-state[aria-busy] .oz-image-status:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent,#f4b6c23d 28%,#ffd1db 29%,transparent 30%);animation:ozSweep 1.4s ease-in-out infinite}
+  @keyframes ozSweep{from{transform:translateY(-32%)}to{transform:translateY(100%)}}
+  .ozRetrying[aria-busy] .oz-image-status:before{content:"↻";position:static;background:none;font:40px/1 system-ui;animation:ozRotate 1s linear infinite}
+  @keyframes ozRotate{to{transform:rotate(360deg)}}
+  .oz-image-state img:not([hidden]){animation:ozReveal .24s ease-out}
+  @keyframes ozReveal{from{opacity:.15}}
+  #ozRates{overflow:hidden;animation:ozReveal .2s both;font-size:14px}
+  #ozRates:after,#ozRates:before{content:"";display:block;height:42px;border-radius:14px;margin:8px 0;background:linear-gradient(110deg,#ebdeda 30%,#fff 48%,#ebdeda 65%) 100%/250%;animation:ozRates 1.25s linear infinite}
+  @keyframes ozRates{to{background-position:0}}
+  @media(prefers-reduced-motion:reduce){.oz-image-state[aria-busy] .oz-image-status:before,#ozRates:before,#ozRates:after,.oz-image-state img:not([hidden]),#ozRates{animation:none}}
+  `;
+  document.head.append(style);
+  const el=id=>document.getElementById(id);
+  function rates(promise){
+    const node=document.createElement('div');
+    node.id='ozRates';node.setAttribute('role','status');node.textContent='Проверяем тарифы…';
+    const timer=setTimeout(()=>{if(!el('gate').hidden&&!el('gBuy').hidden&&el('gPay').hidden)el('gBuy').after(node)},300);
+    const stop=()=>{clearTimeout(timer);node.remove()};
+    promise.then(stop,stop);
+  }
+  function panel(lock){
+    const host=document.createElement('div');
+    host.setAttribute('role','status');
+    host.style.cssText=lock?'position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;pointer-events:none':'position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;background:white;border-radius:16px';
+    host.attachShadow({mode:'open'}).innerHTML='<style>*{box-sizing:border-box}section{display:grid;justify-items:center;align-content:center;color:#752b2d;background:#fff9f7;font:600 16px system-ui;height:240px;border-radius:24px;text-align:center}'+art.css+
+    '.safe{animation:none}.terminal{animation:none}.bank{animation-iteration-count:infinite}.bank:before{animation-duration:2.1s;animation-iteration-count:infinite}'+
+    (lock?'section{width:232px;box-shadow:0 12px 60px #39101e38;animation:out .32s 2.64s both}':'')+
+    '@media(prefers-reduced-motion:reduce){section *{animation:none!important}.terminal,.safe{display:none}section{height:80px}}</style><section>'+
+    (lock?art.lock+'Доступ открыт':art.card+'Загружаем форму оплаты…')+'</section>';
+    return host;
+  }
+  const key='oz-test-access-motion';
+  let verified='';
+  function start(p,gate){
+    el('ozRates')?.remove();
+    verified='';
+    try{if(p?.s)sessionStorage.setItem(key,JSON.stringify({id:String(p.s),gate,exp:p.exp,time:Date.now()}))}catch{}
+  }
+  function confirm(p){
+    try{
+      const data=JSON.parse(sessionStorage.getItem(key));
+      if(!data||data.id!==String(p.s)||Date.now()-data.time>3600000)return;
+      if(!data.gate&&!(Date.parse(p.exp)>Date.parse(data.exp)))return;
+      verified=data.id;
+      if(!el('app').hidden)show(String(window.OZAPP?.studentId));
+    }catch{}
+  }
+  function show(id){
+    if(!verified||id!==verified)return;
+    verified='';
+    try{sessionStorage.removeItem(key)}catch{}
+    const host=panel(true);document.body.append(host);setTimeout(()=>host.remove(),3000);
+  }
+  const pending=new WeakMap();
+  function watch(f){
+    if(!f.src||!f.isConnected)return;
+    pending.get(f)?.();
+    const parent=f.parentElement;
+    if(f.closest('.ozpay-f'))start({s:window.OZAPP?.studentId,exp:window.OZAPP?.exp},false);
+    let host;
+    const timer=setTimeout(()=>{
+      if(!f.isConnected)return;
+      if(getComputedStyle(parent).position==='static')parent.style.position='relative';
+      host=panel(false);parent.append(host);
+    },300);
+    const stop=()=>{clearTimeout(timer);clearTimeout(limit);host?.remove();f.removeEventListener('load',stop);pending.delete(f)};
+    const limit=setTimeout(stop,12000);
+    pending.set(f,stop);f.addEventListener('load',stop);
+  }
+  const sel='#gPay iframe,.ozpay-f iframe';
+  new MutationObserver(list=>{
+    const frames=new Set();
+    for(const entry of list){
+      if(entry.type==='attributes'&&entry.target.matches(sel))frames.add(entry.target);
+      for(const n of entry.addedNodes)if(n.nodeType===1){
+        if(n.matches(sel))frames.add(n);
+        n.querySelectorAll(sel).forEach(f=>frames.add(f));
+      }
+    }
+    frames.forEach(watch);
+  }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['src']});
+  return {rates,start,confirm,show};
+})();
 /* Test-only UI fixes 01 and 13. No access, billing or shared payload changes. */
 (() => {
   window.oradsTestFixHtml = function(html) {
@@ -184,6 +272,7 @@ function bindImageStates(root) {
     img.addEventListener("load", loaded);
     img.addEventListener("error", failed);
     retry.onclick = () => {
+      box.classList.add("ozRetrying");
       loading();
       // Reassign the original URL; preserve signed parameters and captions.
       const src = img.getAttribute("src");
@@ -346,6 +435,7 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
   function openPay(w) {
     var q = new URLSearchParams(), em = ls.get('orads_email'), nm = ls.get('orads_name');
     if (em) q.set('email', em); if (nm) q.set('name', nm);
+    window.ozMotion.start(pass(),true);
     $('gPay').querySelector('iframe').src = w + (q.toString() ? '?' + q.toString() : '');
     $('gPay').hidden = false; $('gBuy').hidden = w === PAYW; $('gTry').hidden = w === TRYW || syncTrialTag.used !== false;
   }
@@ -373,7 +463,7 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
   function purchaseHome() {
     gate('Чтобы продолжить работу со справочником, оформите подписку.', { buy: true });
     var p = pass() || {}, token = ls.get('orads_at') || p.t;
-    syncTrialTag(token);
+    window.ozMotion.rates(syncTrialTag(token));
   }
   // Данные для вкладки «Профиль» и плашки «Нет сети» внутри справочника.
   function appData(offline) {
@@ -424,7 +514,7 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
     appData(offline);
     // Pin each mounted view to the XL student who opened it.
     var owner = String((pass() || {}).s || '').trim();
-    window.OZAPP.studentId = owner;
+    window.OZAPP.studentId = owner; window.ozMotion.show(owner);
     // Optional access metadata supplied by the school. Never infer billing from expiry alone.
     var access = (pass() || {}).access;
     if (access && typeof access === "object") {
@@ -730,7 +820,7 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
         // Доступ сняли — школа отвечает ошибкой «Доступ запрещен» (accessDenied), а не hasItemAccess: false.
         if (j && j.success === false && (j.errors || []).some(function (e) { return e && (e.type === 'accessDenied' || e.code === 6); })) return 'no';
         if (!r.ok) return 'skip';
-        if (j && j.success && j.body && j.body.hasItemAccess === true) { setExp(p, j.body.studentCourse); meSync(token); }
+        if (j && j.success && j.body && j.body.hasItemAccess === true) { setExp(p, j.body.studentCourse); window.ozMotion.confirm(p); meSync(token); }
         return j && j.success && j.body && typeof j.body.hasItemAccess === 'boolean' ? (j.body.hasItemAccess ? 'ok' : 'no') : 'skip';
       });
     });

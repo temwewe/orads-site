@@ -3,6 +3,17 @@
   const controls = 'button,a[href],[role="button"],summary,.dyhi[data-i],input[type="button"],input[type="submit"],label:has(input[type="radio"],input[type="checkbox"])';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const running = new WeakMap();
+  // The reader replaces both segments on each switch. Animate the new capsule.
+  document.addEventListener('click', e => {
+    const button=e.target.closest?.('#ozMain .dyseg button[data-m]');
+    if (!button || button.classList.contains('on') || reduced.matches) return;
+    const fromHistory=button.dataset.m==='c';
+    requestAnimationFrame(()=>{
+      const active=document.querySelector('#ozMain .dyseg button.on');
+      if(active?.dataset.m===button.dataset.m)
+        active.parentElement.classList.add(fromHistory?'slideBack':'slideForward');
+    });
+  },true);
   let held;
   const sidebar = matchMedia('(min-width:1100px)');
   let tabs;
@@ -92,7 +103,10 @@
     const search=el.matches('#ozFinder,#homeSearch,#ozSearchDialog button');
     if (!reduced.matches && style.display !== 'inline') frame.scale = '0.98';
     const nativeHighlight = e.pointerId != null && el.matches('#oz .row.ed,#oz .cheat');
-    if (search) {
+    if (el.matches('#ozMain .dyseg button,#ozMain .dyhi,#ozDySv,#ozDyClr,#ozCyClr')) {
+      if (!reduced.matches) frame.scale=el.closest('.dyseg')?'0.94':'0.97';
+      frame.filter='brightness(.95)';
+    } else if (search) {
       frame.backgroundColor=el.closest('header')||el.id==='ozFinder'?'rgba(255,255,255,.2)':'#f6e8e9';
     } else if (!nativeHighlight) {
       if (lightText || style.backgroundImage !== 'none') {

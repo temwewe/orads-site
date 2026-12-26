@@ -686,12 +686,55 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
   window.addEventListener('online', function () { setOffline(false); });
   var APPMODE = false; // новый справочник с нижними вкладками: шапку, «Нет сети» и профиль рисует он сам
   // Первый вход: каждый пользователь один раз подтверждает, что прочитал предупреждение и принимает Пользовательское соглашение.
-  // Отметка хранится на устройстве отдельно для каждого ученика (по id в школе или почте). Новая редакция соглашения → поднять TERMS_V.
-  var TERMS_V = 1, TERMS_URL = ''; // TERMS_URL — ссылка на Пользовательское соглашение (появится позже)
-  function termsWho() { var p = pass() || {}; return String(p.s || ls.get('orads_email') || 'anon'); }
-  function termsOk() { try { var t = JSON.parse(ls.get('orads_terms') || '{}')[termsWho()]; return !!t && t.v >= TERMS_V; } catch (e) { return false; } }
+// Only server-confirmed receipts are reusable. Legacy local marks have no
+// verifiable date in XL, so they cannot be imported as new acceptances.
+function agreementClient({endpoint,account,token,storage,request=fetch}){
+  const revision='orads_agreement_v1';
+  const url=new URL(endpoint);
+  if(url.origin!=='https://functions.yandexcloud.net'||url.username||url.password)
+    throw Error('Invalid agreement endpoint');
+  const key=id=>revision+':confirmed:'+id;
+  async function sync(id,accept){
+    if(!id||account()!==id||!token())throw Error('Sign in required');
+    const options={method:accept?'POST':'GET',cache:'no-store',redirect:'error',
+      headers:{'X-Student-Token':token()},signal:AbortSignal.timeout(30000)};
+    if(accept){
+      options.headers['Content-Type']='application/json';
+      options.body=JSON.stringify({account:id,revision,accepted:true});
+    }
+    const response=await request(url,options);
+    if(!response.ok)throw Error('Agreement unavailable');
+    const result=await response.json();
+    if(result.account!==id||account()!==id||result.revision!==revision)
+      throw Error('Account changed');
+    if(result.at===null&&!accept){storage.del(key(id));return null}
+    if(typeof result.at!=='string'||!Number.isFinite(Date.parse(result.at)))
+      throw Error('Unconfirmed');
+    storage.set(key(id),result.at);
+    return result.at;
+  }
+  return {
+    async check(id){
+      const cached=storage.get(key(id));
+      if(id&&account()===id&&Number.isFinite(Date.parse(cached)))return cached;
+      return sync(id,false);
+    },
+    accept:id=>sync(id,true)
+  };
+}
+  var TERMS_URL = '';
   function terms() {
-    if (termsOk() || document.getElementById('ozTc')) return;
+    const owner=window.OZAPP.studentId;
+    const existing=document.getElementById('ozTc');
+    if(existing?.dataset.owner===owner)return;
+    if(existing)existing.dismiss();
+    const service=agreementClient({
+      endpoint:'https://functions.yandexcloud.net/d4e0tm0sk3bt2ggom955?action=agreement',
+      account:()=>String(pass()?.s||'').trim(),token:()=>ls.get('orads_at')||pass()?.t,storage:ls
+    });
+    let oldReceipt=false;
+    try{oldReceipt=JSON.parse(ls.get('orads_terms')||'{}')[owner]?.v===1}catch{}
+    if(!navigator.onLine&&oldReceipt)return;
     var d = document.createElement('div'); d.className = 'oz-tc'; d.id = 'ozTc'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
     var doc = TERMS_URL ? '<a href="' + TERMS_URL + '" target="_blank" rel="noopener">Пользовательского соглашения</a>' : 'Пользовательского соглашения';
     d.innerHTML = '<div class="w"><img src="icon-192.png" alt=""><h2>Перед началом работы</h2>' +
@@ -701,13 +744,60 @@ window.onerror = function (m, src, line) { var g = document.getElementById('gMsg
     document.body.appendChild(d);
     var c = d.querySelector('#ozTcC'), b = d.querySelector('#ozTcB'), ov = document.documentElement.style.overflow;
     document.documentElement.style.overflow = 'hidden';
-    c.addEventListener('change', function () { b.disabled = !c.checked; });
-    b.addEventListener('click', function () {
-      if (!c.checked) return;
-      var all; try { all = JSON.parse(ls.get('orads_terms') || '{}'); } catch (e) { all = {}; }
-      all[termsWho()] = { v: TERMS_V, at: new Date().toISOString() }; ls.set('orads_terms', JSON.stringify(all));
-      document.documentElement.style.overflow = ov; d.remove();
-    });
+    d.dataset.owner=owner;
+    const app=$('app'),wasInert=app.inert;
+    app.inert=true;
+    const note=document.createElement('p');
+    note.setAttribute('role','status');
+    b.before(note);
+    const signIn=document.createElement('button');
+    signIn.type='button';signIn.className='oz-b oz-gh';
+    signIn.textContent='Перезагрузить справочник';
+    signIn.style.display='none';
+    signIn.onclick=()=>location.reload();
+    b.after(signIn);
+    const form=d.querySelectorAll('h2,.dc,label');
+    function visible(show){
+      for(const el of form)el.style.display=show?'':'none';
+    }
+    function finish(){
+      if(!d.isConnected)return;
+      app.inert=wasInert;
+      document.documentElement.style.overflow=ov;
+      d.remove();
+    }
+    d.dismiss=finish;
+    async function lookup(){
+      signIn.style.display='none';
+      visible(false);b.hidden=true;b.style.display='none';
+      note.textContent='Проверяем согласие…';
+      try{
+        if(await service.check(owner)){finish();return}
+        if(!d.isConnected)return;
+        visible(true);note.textContent='';
+        c.disabled=false;c.checked=false;
+        b.disabled=true;b.textContent='Начать работу';b.onclick=submit;
+        c.onchange=()=>{b.disabled=!c.checked};
+      }catch{
+        if(oldReceipt&&!navigator.onLine){finish();return}
+        signIn.style.display='';
+        note.textContent='Не удалось проверить согласие. Проверьте подключение к интернету или войдите в школу заново.';
+        b.textContent='Повторить проверку';b.disabled=false;b.onclick=lookup;
+      }
+      b.hidden=false;b.style.display='';
+    }
+    async function submit(){
+      if(!c.checked||b.disabled)return;
+      signIn.style.display='none';
+      b.disabled=c.disabled=true;note.textContent='Сохраняем согласие…';
+      try{await service.accept(owner);finish()}
+      catch{
+        note.textContent='Не удалось подтвердить сохранение в школе. Повторите попытку.';
+        signIn.style.display='';
+        b.disabled=c.disabled=false;b.textContent='Повторить';
+      }
+    }
+    lookup();
   }
   function show(html, offline) {
     $('gate').hidden = true; $('app').hidden = false; loaderDone();
